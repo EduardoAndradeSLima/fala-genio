@@ -1,0 +1,8 @@
+.env*
+captures/
+.next/
+.vinext/
+.wrangler/
+dist/
+node_modules/
+*.tsbuildinfo
