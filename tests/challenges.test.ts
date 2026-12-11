@@ -2,8 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { challenges, getChallenge } from '../app/data/challenges';
 
 describe('desafios e quiz', () => {
-  it('inclui os sete desafios solicitados com respostas e explicações', () => {
-    expect(challenges).toHaveLength(7);
+  it('oferece desafios de Matemática e Língua Portuguesa com respostas e explicações', () => {
+    expect(getChallenge('matematica-cotidiano').category).toBe('Matemática');
+    expect(getChallenge('leitura-e-escrita').category).toBe('Língua Portuguesa');
     for (const challenge of challenges) {
       expect(challenge.questions.length).toBeGreaterThanOrEqual(4);
       for (const question of challenge.questions) {

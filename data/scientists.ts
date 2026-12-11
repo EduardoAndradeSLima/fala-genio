@@ -1,7 +1,7 @@
 export type Mode = 'explain' | 'quiz';
 export type Message = { role: 'user' | 'assistant'; content: string };
 export interface Tutor {
-  name: string; slug: string; subject: string; tagline: string; avatar: string;
+  name: string; slug: string; subject: string; tagline: string; avatar?: string; emblem?: string;
   quickPrompts: readonly [string, string, string]; systemPrompt: string;
 }
 

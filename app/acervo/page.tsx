@@ -16,7 +16,7 @@ export default function Acervo() {
 
       <section className="home-shell">
         <div className="home-copy">
-          <span className="eyebrow">Ciência Delas</span>
+          <span className="eyebrow">Fala, Gênio · Coleção de ciência</span>
           <h1>Conheça as mulheres que transformaram a ciência.</h1>
           <p>Explore trajetórias, teste seus conhecimentos e avance no ranking a cada descoberta.</p>
           <div className="home-actions">

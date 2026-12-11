@@ -7,7 +7,7 @@ import { Menu, X } from 'lucide-react';
 type Active = 'home' | 'explorar' | 'desafios' | 'videos' | 'quiz';
 
 const links: Array<{ href: string; label: string; id: Active }> = [
-  { href: '/', label: 'Início e tutoras IA', id: 'home' },
+  { href: '/', label: 'Início e tutoria com IA', id: 'home' },
   { href: '/explorar', label: 'Explorar', id: 'explorar' },
   { href: '/desafios', label: 'Desafios', id: 'desafios' },
   { href: '/videos', label: 'Vídeos curtos', id: 'videos' },

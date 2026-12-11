@@ -85,7 +85,7 @@ export function ProfileMenu({ identity, hostedSession }: { identity: Identity; h
 
       <Dialog open={panel === 'profile'} onOpenChange={(next) => !next && setPanel(null)}>
         <DialogContent className="account-dialog">
-          <DialogHeader><DialogTitle>Editar perfil</DialogTitle><DialogDescription>Personalize como você aparece no Ciência Delas.</DialogDescription></DialogHeader>
+          <DialogHeader><DialogTitle>Editar perfil</DialogTitle><DialogDescription>Personalize como você aparece no Fala, Gênio.</DialogDescription></DialogHeader>
           <form onSubmit={saveProfile} className="account-form">
             <label><span>Nome de exibição</span><input value={draftName} onChange={(event) => setDraftName(event.target.value)} maxLength={60} required /></label>
             <fieldset><legend>Foto de perfil</legend><div className="avatar-picker">{scientists.slice(0, 8).map((scientist) => <label key={scientist.id} title={scientist.name}><input type="radio" name="avatar" value={scientist.id} checked={draftAvatar === scientist.id} onChange={() => setDraftAvatar(scientist.id)} /><Image src={scientist.image} alt={`Usar ${scientist.name} como foto de perfil`} fill sizes="70px" /></label>)}</div></fieldset>

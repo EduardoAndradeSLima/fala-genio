@@ -78,9 +78,9 @@ export function QuizClient() {
   }
 
   function share(network: string) {
-    const text = `Completei ${challenge.title} na Ciência Delas com ${correctCount}/${challenge.questions.length} acertos!`;
+    const text = `Completei ${challenge.title} no Fala, Gênio com ${correctCount}/${challenge.questions.length} acertos!`;
     const url = window.location.origin;
-    if (network === 'native' && navigator.share) { void navigator.share({ title: 'Ciência Delas', text, url }); return; }
+    if (network === 'native' && navigator.share) { void navigator.share({ title: 'Fala, Gênio', text, url }); return; }
     const targets: Record<string, string> = {
       facebook: `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`,
       linkedin: `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}`,

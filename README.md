@@ -1,6 +1,6 @@
-# Ciência Delas
+# Fala, Gênio
 
-Plataforma educacional responsiva sobre mulheres na ciência, implementada a partir do PDF exportado do Figma.
+Plataforma educacional em português para aprender diferentes matérias com tutores de IA, quizzes e desafios com XP.
 
 ## Executar localmente
 
@@ -26,10 +26,10 @@ npm run build
 
 ## Funcionalidades
 
-- Home com seleção de três cientistas por matéria e chat por personagem, com explicações e quizzes de três perguntas. Cada modo mantém seu histórico no navegador.
+- Home com seleção por matéria e chats de Matemática, Língua Portuguesa, História, Tecnologia, Física e Química e Biologia. Cada modo de explicação ou quiz mantém seu histórico no navegador.
 - Acervo em `/acervo` com destaques, atalhos e progresso persistido.
 - Explorar com busca, filtros combináveis, ordenação, retratos licenciados e perfis completos de 12 cientistas.
-- Sete desafios jogáveis, retomada da pergunta exata, explicações, resultado e recompensa em XP.
+- Desafios em cinco categorias, retomada da pergunta exata, explicações, resultado e recompensa em XP.
 - Feed com seis minidocumentários editoriais locais, legendas em português, controles, curtidas, comentários e itens salvos.
 - Menu de conta com avatar, edição de perfil, configurações de acessibilidade e saída real da sessão hospedada.
 - Páginas públicas de créditos, fontes científicas e política de privacidade.

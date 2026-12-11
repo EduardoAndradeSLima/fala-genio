@@ -8,6 +8,7 @@ import { CalendarDays, ChevronLeft, ChevronRight, MapPin, Play, Search, SlidersH
 import { filterScientists, scientists, scientistAreas, scientistPeriods, scientistRegions, type Scientist } from '@/app/data/scientists';
 import { shortVideos } from '@/app/data/videos';
 import { tutors } from '@/data/scientists';
+import { catalogTutors } from '@/data/study-topics';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
@@ -38,11 +39,21 @@ export function ExploreClient() {
 
   return (
     <>
-      <section className="explore-section explore-featured" aria-labelledby="recommended-title">
+      <section className="explore-section" aria-labelledby="explore-title">
+        <div className="explore-section-heading">
+          <div><h1 id="explore-title">Explorar</h1><p>Escolha uma matéria e comece a estudar com IA.</p></div>
+        </div>
+        <div className="explore-subjects">
+          {catalogTutors.map(tutor => (
+            <Link key={tutor.slug} href={`/chat/${tutor.slug}`}>{tutor.subject} <ChevronRight size={16}/></Link>
+          ))}
+        </div>
+      </section>
+      <section id="colecao-ciencia" className="explore-section explore-featured" aria-labelledby="recommended-title">
         <div className="explore-section-heading">
           <div>
-            <h1 id="recommended-title">{filtering ? 'Resultados encontrados' : 'Influenciadoras Recomendadas'}</h1>
-            {filtering ? <p>{filtered.length} {filtered.length === 1 ? 'cientista corresponde' : 'cientistas correspondem'} aos seus filtros</p> : <p>Porque você tem interesse em <span>Biologia</span> e <em>Computação</em></p>}
+            <h2 id="recommended-title">{filtering ? 'Resultados encontrados' : 'Coleção: mulheres na ciência'}</h2>
+            {filtering ? <p>{filtered.length} {filtered.length === 1 ? 'cientista corresponde' : 'cientistas correspondem'} aos seus filtros</p> : <p>Perfis, fontes e descobertas na história da ciência.</p>}
           </div>
           <details className="explore-tools">
             <summary><SlidersHorizontal size={17} /> Buscar e filtrar</summary>
@@ -65,7 +76,7 @@ export function ExploreClient() {
       </section>
 
       <section className="explore-section explore-videos" aria-labelledby="long-videos-title">
-        <div className="explore-section-heading"><div><h2 id="long-videos-title">Vídeos de +15s</h2><p>Com base em seus interesses</p></div></div>
+        <div className="explore-section-heading"><div><h2 id="long-videos-title">Minidocumentários</h2><p>Assista a vídeos da coleção de ciência.</p></div></div>
         <Rail label="Vídeos recomendados" wide><>{shortVideos.slice(0, 3).map((video) => (
           <article className="explore-video-card" key={video.id}>
             <div className={`explore-video-visual video-tone-${video.tone}`}><Image src={video.poster} alt={`Retrato de ${video.name}`} fill sizes="(max-width: 560px) 86vw, 36vw" /><span><Play size={24} fill="currentColor" /></span></div>
@@ -77,7 +88,7 @@ export function ExploreClient() {
       </section>
 
       {!filtering && <section className="explore-section explore-discoveries" aria-labelledby="discoveries-title">
-        <div className="explore-section-heading"><div><h2 id="discoveries-title">Talvez você não conheça</h2><p>Influenciadoras recém-adicionadas</p></div></div>
+        <div className="explore-section-heading"><div><h2 id="discoveries-title">Mais nomes da coleção</h2><p>Conheça outras trajetórias da ciência.</p></div></div>
         <Rail label="Cientistas recém-adicionadas"><>{discoveries.map((scientist) => <InfluencerCard key={scientist.id} scientist={scientist} onOpen={openProfile} />)}</></Rail>
       </section>}
 

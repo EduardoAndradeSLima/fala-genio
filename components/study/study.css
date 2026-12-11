@@ -17,6 +17,8 @@
 .study-avatar:has(img) img { object-fit:cover; }
 .study-avatar:not(:has(img)),.study-avatar.small { border-radius:50%; }
 .study-avatar.small { width:42px; }
+.study-avatar.topic-avatar { background:#202c19; color:#d9f5b7; border-radius:12px; font-size:clamp(20px,4vw,30px); }
+.study-avatar.topic-avatar.small { font-size:13px; border-radius:50%; }
 .study-library { display:inline-flex; align-items:center; gap:5px; margin-top:28px; color:#a1a1aa; font-size:.85rem; }
 .study-bar { display:flex; align-items:center; gap:12px; min-height:72px; padding:8px 16px; border-bottom:1px solid var(--line); }
 .study-bar button,.study-bar a { width:44px; height:44px; display:grid; place-items:center; }

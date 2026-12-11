@@ -29,7 +29,7 @@ export function WebMCPTools() {
     void Promise.resolve(context.registerTool({
       name: 'start_science_challenge',
       title: 'Começar desafio',
-      description: 'Abre um desafio educacional da Ciência Delas pelo identificador.',
+      description: 'Abre um desafio educacional do Fala, Gênio pelo identificador.',
       inputSchema: { type: 'object', properties: { challengeId: { type: 'string', enum: challengeIds } }, required: ['challengeId'], additionalProperties: false },
       annotations: { readOnlyHint: false, untrustedContentHint: false },
       execute(input) {

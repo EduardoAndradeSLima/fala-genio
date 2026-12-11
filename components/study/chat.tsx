@@ -25,7 +25,7 @@ function Conversation({ tutor }: { tutor: Tutor }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [saved, setSaved] = useState(true);
-  const biography = scientists.find(s => s.id === tutor.slug)!;
+  const biography = scientists.find(s => s.id === tutor.slug);
   const active = useRef<AbortController | null>(null);
   const bottom = useRef<HTMLDivElement>(null);
   const { mode } = history;
@@ -53,7 +53,7 @@ function Conversation({ tutor }: { tutor: Tutor }) {
     try {
       const response = await fetch('/api/chat', { method: 'POST', signal: controller.signal,
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ scientistSlug: tutor.slug, mode: nextMode, messages: next.slice(-15) })
+        body: JSON.stringify({ tutorSlug: tutor.slug, mode: nextMode, messages: next.slice(-15) })
       });
       if (!response.ok) throw new Error((await response.json()).error);
       if (!response.body) throw new Error('Resposta vazia. Tente novamente.');
@@ -81,25 +81,25 @@ function Conversation({ tutor }: { tutor: Tutor }) {
     else persist({ ...history, mode: value });
   }
   function reset() {
-    if (!window.confirm('Reiniciar o modo ' + (mode === 'quiz' ? 'Quiz' : 'Explicar') + ' com ' + tutor.name + '?')) return;
+    if (!window.confirm('Reiniciar o modo ' + (mode === 'quiz' ? 'Quiz' : 'Explicar') + ' neste chat?')) return;
     persist({ ...history, [mode]: [] }); setError(''); setDraft('');
   }
   const canSend = !busy && !pending && !!draft.trim();
   return <div className="study-chat mx-auto flex h-[100dvh] max-w-3xl flex-col">
-    <header className="study-bar"><Link href="/" aria-label="Voltar às cientistas"><ArrowLeft/></Link>
+    <header className="study-bar"><Link href="/#materias" aria-label="Voltar às matérias"><ArrowLeft/></Link>
       <span className={busy ? 'thinking' : ''}><Avatar tutor={tutor} small/></span>
       <div><strong>{tutor.name}</strong><small aria-live="polite">{busy ? 'Pensando...' : tutor.subject}</small></div>
       <button disabled={busy} onClick={reset} aria-label="Reiniciar conversa"><RotateCcw size={18}/></button>
     </header>
     <div className="chat-toolbar"><div className="study-modes">{(['explain','quiz'] as const).map(value =>
       <button key={value} disabled={busy} aria-pressed={mode === value} onClick={() => changeMode(value)}>{value === 'quiz' ? <Target size={15}/> : <BookOpen size={15}/>} {value === 'quiz' ? 'Quiz' : 'Explicar'}</button>)}</div>
-      <Link href={'/explorar?cientista=' + tutor.slug}>História e fontes</Link></div>
+      {biography && <Link href={'/explorar?cientista=' + tutor.slug}>História e fontes</Link>}</div>
     <section className="study-log" aria-label="Conversa">
-      <details className="chat-context"><summary>Conheça a história por trás da conversa</summary><p>{biography.short}</p>
+      {biography && <details className="chat-context"><summary>Conheça a história por trás da conversa</summary><p>{biography.short}</p>
         <p>Esta é uma simulação educativa. Consulte os registros históricos abaixo.</p>
         {biography.sources.map(source => <a key={source.url} href={source.url} target="_blank" rel="noreferrer">{source.label}</a>)}
         <Link href={'/explorar?cientista=' + tutor.slug}>Biografia e linha do tempo</Link>
-      </details>
+      </details>}
       {!messages.length && <div className="study-welcome"><Avatar tutor={tutor}/><h2>Vamos estudar {tutor.subject.toLowerCase()}?</h2><p>Escolha uma pergunta ou escreva a sua.</p>
         {tutor.quickPrompts.map((p,i) => <button key={p} onClick={() => submit(i === 2 ? 'quiz' : 'explain', p)}><span className="prompt-icon">{i === 2 ? <Target size={19}/> : <BookOpen size={19}/>}</span><span>{p}</span><ArrowRight size={16}/></button>)}</div>}
       {messages.map((m,i) => <article key={i} className={'study-message ' + m.role}>{m.role === 'assistant' && <Avatar tutor={tutor} small/>}<small>{m.role === 'user' ? 'Você' : tutor.name}</small>
@@ -117,7 +117,7 @@ function Conversation({ tutor }: { tutor: Tutor }) {
         {draft.length >= 400 && <small>{draft.length}/500</small>}
         <button type="submit" disabled={!canSend} aria-label="Enviar mensagem"><ArrowUp size={20}/></button>
       </form>
-      <small>{saved ? 'Simulação com IA · Suas mensagens são enviadas à Groq.' : 'Seu navegador não conseguiu salvar esta conversa.'}</small>
+      <small>{saved ? `${biography ? 'Simulação' : 'Tutoria'} com IA · Suas mensagens são enviadas à Groq.` : 'Seu navegador não conseguiu salvar esta conversa.'}</small>
     </footer>
   </div>;
 }

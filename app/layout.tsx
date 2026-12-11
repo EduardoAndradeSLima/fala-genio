@@ -15,8 +15,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: 'Ciência Delas',
-  description: 'Conheça mulheres que transformaram a ciência, participe de desafios e acompanhe seu progresso.',
+  title: 'Fala, Gênio',
+  description: 'Estude diferentes matérias com tutores de IA, pratique com quizzes e acompanhe seu progresso.',
 };
 
 export default function RootLayout({

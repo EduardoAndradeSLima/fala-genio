@@ -8,7 +8,7 @@ export type Question = {
 export type Challenge = {
   id: string;
   title: string;
-  category: 'Ciência' | 'História' | 'Tecnologia';
+  category: 'Ciência' | 'História' | 'Tecnologia' | 'Matemática' | 'Língua Portuguesa';
   difficulty: 'Fácil' | 'Médio' | 'Difícil';
   minutes: number;
   xp: number;
@@ -86,6 +86,24 @@ export const challenges: Challenge[] = [
       q('Qual trabalho histórico é associado à ideia de programação?', ['Notas de Ada Lovelace', 'Fotografia 51', 'Experimento de Wu', 'Curvas de Rubin'], 0, 'As notas de Ada descrevem operações que a Máquina Analítica poderia executar.'),
       q('Modelos de IA aprendem padrões principalmente a partir de quê?', ['Dados', 'Combustível', 'Gravidade', 'Vácuo'], 0, 'Dados de treinamento permitem ajustar parâmetros para reconhecer ou gerar padrões.'),
       q('Qual cuidado é essencial ao usar IA?', ['Avaliar vieses e fontes', 'Aceitar toda saída', 'Remover supervisão humana', 'Ocultar limitações'], 0, 'Sistemas de IA podem reproduzir vieses e produzir erros; avaliação crítica é indispensável.'),
+    ],
+  },
+  {
+    id: 'matematica-cotidiano', title: 'Matemática do cotidiano', category: 'Matemática', difficulty: 'Fácil', minutes: 5, xp: 120,
+    questions: [
+      q('Uma camiseta de R$ 80 está com 25% de desconto. Qual é o preço final?', ['R$ 20', 'R$ 55', 'R$ 60', 'R$ 75'], 2, '25% é um quarto. Um quarto de R$ 80 são R$ 20, e R$ 80 menos R$ 20 são R$ 60.'),
+      q('Uma receita para quatro pessoas usa duas xícaras de farinha. Quantas xícaras são necessárias para seis pessoas?', ['Três', 'Duas', 'Quatro', 'Seis'], 0, 'A receita usa meia xícara por pessoa. Para seis pessoas, são seis metades, ou três xícaras.'),
+      q('O ônibus sai às 14h45 e chega às 16h10. Quanto dura a viagem?', ['1h15', '1h35', '2h25', '1h25'], 3, 'Das 14h45 às 15h45 passa uma hora. Depois, são mais 25 minutos até 16h10.'),
+      q('Um jardim retangular mede 4 m por 7 m. Qual é a sua área?', ['22 m²', '28 m²', '11 m²', '14 m²'], 1, 'A área do retângulo é a base vezes a altura. Quatro vezes sete resulta em 28 metros quadrados.'),
+    ],
+  },
+  {
+    id: 'leitura-e-escrita', title: 'Leitura e escrita', category: 'Língua Portuguesa', difficulty: 'Fácil', minutes: 5, xp: 120,
+    questions: [
+      q('Em “Estudou bastante, mas ficou nervoso”, que relação a palavra “mas” indica?', ['Causa', 'Contraste', 'Conclusão', 'Tempo'], 1, '“Mas” marca um contraste entre a preparação e o nervosismo sentido apesar dela.'),
+      q('Em qual frase há uma metáfora?', ['A rua está molhada.', 'O carro parou cedo.', 'A vida é uma viagem.', 'Ela voltou para casa.'], 2, 'A frase aproxima a vida de uma viagem em sentido figurado, sem usar uma expressão como “é como”.'),
+      q('Na frase “Lia abriu o livro porque queria conferir um dado”, por que Lia abriu o livro?', ['Para conferir um dado', 'Para guardar um bilhete', 'Porque estava atrasada', 'Porque terminou a tarefa'], 0, 'O trecho depois de “porque” explica a causa da ação de abrir o livro.'),
+      q('Qual frase expressa uma opinião?', ['A sessão começa às 19h.', 'A peça tem dois atos.', 'O ingresso custa R$ 10.', 'A peça é emocionante.'], 3, 'O adjetivo “emocionante” expressa uma avaliação que pode variar de pessoa para pessoa.'),
     ],
   },
 ];

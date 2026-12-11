@@ -10,7 +10,7 @@ export function SiteFooter() {
         </nav>
       </div>
       <div className="footer-links"><span>Outros Links</span><Link href="/creditos">Créditos</Link><Link className="footer-quiz" href="/quiz">Quiz</Link></div>
-      <Link className="footer-meta footer-privacy" href="/privacidade">Política de Privacidade</Link><small className="footer-meta footer-name">Ciência Delas</small><small className="footer-meta footer-year">2026</small>
+      <Link className="footer-meta footer-privacy" href="/privacidade">Política de Privacidade</Link><small className="footer-meta footer-name">Fala, Gênio</small><small className="footer-meta footer-year">2026</small>
     </footer>
   );
 }

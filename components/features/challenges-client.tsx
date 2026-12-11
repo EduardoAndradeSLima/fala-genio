@@ -2,11 +2,12 @@
 
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
-import { Atom, Brain, CheckCircle2, Clock3, Flame, HeartPulse, Landmark, Microchip, Rocket, Star, TestTube2 } from 'lucide-react';
+import { Atom, BookOpen, Brain, Calculator, CheckCircle2, Clock3, Flame, HeartPulse, Landmark, Microchip, Rocket, Star, TestTube2 } from 'lucide-react';
 import { challenges } from '@/app/data/challenges';
 import { useProgress } from '@/hooks/use-progress';
 
 const icons = [TestTube2, Rocket, Microchip, HeartPulse, Landmark, Brain];
+const categories = ['Todos', ...new Set(challenges.map(challenge => challenge.category)), 'Concluídos'];
 
 export function ChallengesClient() {
   const { progress } = useProgress();
@@ -34,9 +35,9 @@ export function ChallengesClient() {
 
         <section className="challenge-list" aria-labelledby="all-challenges">
           <h2 id="all-challenges">Todos os desafios</h2>
-          <fieldset className="category-tabs"><legend className="sr-only">Categorias</legend>{['Todos', 'Ciência', 'História', 'Tecnologia', 'Concluídos'].map((item) => <button type="button" key={item} className={category === item ? 'active' : ''} onClick={() => setCategory(item)}>{item}</button>)}</fieldset>
+          <fieldset className="category-tabs"><legend className="sr-only">Categorias</legend>{categories.map((item) => <button type="button" key={item} aria-pressed={category === item} className={category === item ? 'active' : ''} onClick={() => setCategory(item)}>{item}</button>)}</fieldset>
           {visible.length ? <div className="challenge-grid">{visible.map((challenge, index) => {
-            const Icon = icons[index % icons.length]; const done = progress.completed.includes(challenge.id); const started = progress.started[challenge.id];
+            const Icon = challenge.category === 'Matemática' ? Calculator : challenge.category === 'Língua Portuguesa' ? BookOpen : icons[index % icons.length]; const done = progress.completed.includes(challenge.id); const started = progress.started[challenge.id];
             return <article className="challenge-card" key={challenge.id}><div className="challenge-card-head"><span className="icon-box"><Icon size={22} /></span><div><small>{challenge.category}</small><h3>{challenge.title}</h3></div></div><div className="challenge-meta"><span className={`difficulty ${challenge.difficulty.toLowerCase()}`}>{challenge.difficulty}</span><span><Clock3 size={14} /> {challenge.minutes} min</span><span><Star size={14} /> +{challenge.xp} XP</span></div>{started && !done && <div className="thin-progress"><span style={{ width: `${(started.current / challenge.questions.length) * 100}%` }} /></div>}<Link className={`challenge-button ${done ? 'done' : ''}`} href={done ? `/quiz?desafio=${challenge.id}&refazer=1` : `/quiz?desafio=${challenge.id}`}>{done ? <><CheckCircle2 size={16} /> Concluído</> : started ? 'Continuar' : 'Começar'}</Link></article>;
           })}</div> : <div className="empty-state small"><CheckCircle2 size={30} /><h3>Nenhum desafio concluído ainda</h3><p>Escolha uma categoria e comece a acumular XP.</p></div>}
         </section>
