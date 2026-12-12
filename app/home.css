@@ -1,0 +1,49 @@
+
+.home-switch {
+  display:flex;
+  max-width:calc(100% - 32px);
+  width:fit-content;
+  margin:22px auto;
+  border-radius:40px;
+  padding:4px;
+  background:#242427;
+  border:1px solid #ffffff14;
+}
+.home-switch a {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  min-width:0;
+  width:144px;
+  gap:8px;
+  font-size:14px;
+  font-weight:650;
+  height:44px;
+  border-radius:32px;
+  color:#ccc;
+}
+.home-switch a[aria-current] { background:#a3e635; color:#162108 }
+.home-switch + main .home-shell { padding-top:22px; max-width:1360px }
+.home-switch + .study { min-height:auto; background:transparent }
+.people { max-width:1280px; margin:auto; padding:0 clamp(16px,4vw,40px) 48px }
+.people .study-filters { min-width:0; margin:0 0 14px; gap:8px }
+.people .study-filters button { background:#242427; color:#ddd; border-radius:10px; min-height:44px }
+.people .study-filters [aria-pressed=true] { background:#101012; color:var(--lime); border-color:#a3e63566 }
+.people-row { display:grid; grid-auto-flow:column; grid-auto-columns:calc((100% - 48px)/4); gap:16px; overflow-x:auto; padding:3px 3px 10px; scroll-snap-type:x proximity }
+.person,.ideas { scroll-snap-align:start; min-width:0 }
+.person { display:flex; flex-direction:column; align-items:center; text-align:center; background:#242426; border-radius:18px; padding:20px 14px 16px; gap:5px }
+.person .study-avatar { width:min(72%,152px); margin-bottom:8px; border-radius:18px }
+.person strong { font-size:18px }
+.person p { font-size:13px; padding:4px 0 14px; max-width:24ch }
+.person > span:last-child { display:flex; align-items:center; gap:7px; color:#c2c2c6; margin-top:auto; font-size:13px }
+.people h2 { border-top:1px solid #ffffff18; margin:20px 0 16px; padding-top:24px; font-size:20px; font-weight:700 }
+.ideas { display:grid; grid-template-rows:auto repeat(3,1fr); gap:7px }
+.ideas a,.people-links a { display:flex; align-items:center; gap:10px; font-size:14px; font-weight:650; padding:6px }
+.ideas a:not(:first-child),.people-links a { justify-content:space-between; background:#252527; border-radius:10px; padding:12px; font-weight:450; min-height:48px }
+.ideas svg { flex:none; color:#aaa }
+.people-links { display:flex; flex-wrap:wrap; gap:10px }
+.people-links a { justify-content:start }
+.people a:hover { background:#303033; color:var(--lime) }
+@media(max-width:960px) {
+  .people-row { grid-auto-columns:min(72vw,260px); gap:12px }
+}

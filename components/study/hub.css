@@ -37,12 +37,12 @@
 .tutor-cover .study-avatar img { object-position:center 25%; }
 .scene-portrait .topic-avatar,.tutor-cover .topic-avatar { border-radius:0; font-size:clamp(55px,7vw,95px); letter-spacing:-.05em; }
 .scene-portrait .topic-avatar > span,.tutor-cover .topic-avatar > span { display:grid; place-items:center; min-width:1.5em; min-height:1.5em; padding:0 .18em; border:1px solid #ffffff2b; border-bottom:5px solid #344629; border-radius:20px; background:#283722; }
-.tutor-card[href="/chat/portugues"] .topic-avatar { background:#24233a; color:#e7defe; }
-.tutor-card[href="/chat/portugues"] .topic-avatar > span { background:#302d49; border-bottom-color:#454063; }
-.tutor-card[href="/chat/historia"] .topic-avatar { background:#35291e; color:#ffdfb7; }
-.tutor-card[href="/chat/historia"] .topic-avatar > span { background:#403225; border-bottom-color:#624b31; }
-.tutor-card[href="/chat/tecnologia"] .topic-avatar { background:#1b3034; color:#caf4f2; }
-.tutor-card[href="/chat/tecnologia"] .topic-avatar > span { background:#263d42; border-bottom-color:#375760; }
+.tutor-card > a[href="/chat/portugues"] .topic-avatar { background:#24233a; color:#e7defe; }
+.tutor-card > a[href="/chat/portugues"] .topic-avatar > span { background:#302d49; border-bottom-color:#454063; }
+.tutor-card > a[href="/chat/historia"] .topic-avatar { background:#35291e; color:#ffdfb7; }
+.tutor-card > a[href="/chat/historia"] .topic-avatar > span { background:#403225; border-bottom-color:#624b31; }
+.tutor-card > a[href="/chat/tecnologia"] .topic-avatar { background:#1b3034; color:#caf4f2; }
+.tutor-card > a[href="/chat/tecnologia"] .topic-avatar > span { background:#263d42; border-bottom-color:#375760; }
 .tutor-cover > span:not(.study-avatar) { position:absolute; bottom:14px; left:16px; display:flex; align-items:center; gap:7px; background:#111114; border:1px solid #ffffff26; border-radius:9px; padding:7px 10px; font-size:11px; color:#e4e4e7; }
 .tutor-cover > span:not(.study-avatar) svg { color:#b8ea70; }
 .tutor-copy { padding:20px; }
@@ -136,3 +136,15 @@
  .tutor-card { transition:none; }
  .hub-start:active { transform:none; }
 }
+
+.tutor-card { display:flex; flex-direction:column }
+.tutor-card > a { display:block; flex:1 }
+.fast-start,.round-options { display:flex; gap:8px; padding:0 16px 16px }
+.fast-start a,.round-options button,.round-action { display:flex; align-items:center; justify-content:center; min-height:44px; padding:8px 12px; border-radius:14px; background:#232328; font-size:13px; line-height:1.45; cursor:pointer }
+.fast-start a:first-child,.round-options button { flex:1 }
+.fast-start a:hover,.round-options button:hover,.round-action:hover { color:#a3e635 }
+.round-progress { width:100%; height:4px; flex:none; accent-color:#a3e635; border:none; background:#27272a }
+.round-progress::-webkit-progress-bar { background:#27272a }
+.round-progress::-webkit-progress-value { background:#a3e635 }
+.round-action { width:100% }
+.round-options { padding:0 0 8px }

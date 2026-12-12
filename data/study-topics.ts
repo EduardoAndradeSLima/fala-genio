@@ -45,7 +45,12 @@ export const topicTutors = [
 
 export const availableTutors: readonly Tutor[] = [...topicTutors, ...tutors];
 
-export const catalogTutors: readonly Tutor[] = [
-  ...topicTutors,
-  ...tutors.filter(tutor => tutor.subject !== 'Matemática'),
-];
+export function area(tutor: Tutor) {
+  switch (tutor.subject) {
+    case 'Física e Química': case 'Biologia': return 'Ciências da Natureza';
+    case 'Literatura': case 'Língua Portuguesa': case 'História': return 'Humanas/Literatura';
+    default: return tutor.subject;
+  }
+}
+
+export const catalogTutors: readonly Tutor[] = [...tutors, ...topicTutors];

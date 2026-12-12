@@ -1,6 +1,6 @@
 'use client';
 import Link from 'next/link';
-import { useState, useRef, useEffect, useSyncExternalStore } from 'react';
+import { useState, useRef, useEffect, useEffectEvent, useSyncExternalStore } from 'react';
 import { ArrowLeft, ArrowRight, ArrowUp, BookOpen, RotateCcw, Target } from 'lucide-react';
 import Markdown from 'react-markdown';
 import breaks from 'remark-breaks';
@@ -22,6 +22,7 @@ export function Chat({ tutor }: { tutor: Tutor }) {
 function Conversation({ tutor }: { tutor: Tutor }) {
   const storage = historyStorage(tutor.slug);
   const history = useSyncExternalStore(storage.subscribe, storage.getSnapshot, storage.getServerSnapshot);
+  const ready = useSyncExternalStore(storage.subscribe, storage.isReady, () => false);
   const [draft, setDraft] = useState('');
   const [partial, setPartial] = useState('');
   const [busy, setBusy] = useState(false);
@@ -32,6 +33,9 @@ function Conversation({ tutor }: { tutor: Tutor }) {
   const bottom = useRef<HTMLDivElement>(null);
   const { mode } = history;
   const messages = history[mode];
+  const latest = messages.findLast(message => message.role === 'assistant')?.content ?? '';
+  const finished = mode === 'quiz' && messages.at(-1)?.role === 'assistant' && /placar final/i.test(latest);
+  const step = Number(latest.match(/pergunta\s+([123])\s*\/\s*3/i)?.[1] ?? 1);
   const pending = messages.at(-1)?.role === 'user';
   useEffect(() => () => active.current?.abort(), []);
   function persist(next: History) {
@@ -43,7 +47,8 @@ function Conversation({ tutor }: { tutor: Tutor }) {
 
   async function submit(nextMode: Mode, input?: string) {
     if (active.current) return;
-    const list = history[nextMode];
+    const previous = history[nextMode];
+    const list = nextMode === 'quiz' && input && previous.at(-1)?.role === 'assistant' && /placar final/i.test(previous.at(-1)?.content ?? '') ? [] : previous;
     const next: Message[] = input ? [...list, { role: 'user', content: input.trim() }] : list;
     if (!next.at(-1)?.content || next.at(-1)?.role !== 'user') return;
     const controller = new AbortController();
@@ -76,6 +81,24 @@ function Conversation({ tutor }: { tutor: Tutor }) {
     }
   }
 
+  const startFromCatalog = useEffectEvent(() => {
+    const url = new URL(window.location.href);
+    const start = url.searchParams.get('inicio');
+    if (start !== '0' && start !== '1' && start !== '2') return;
+    url.searchParams.delete('inicio');
+    window.history.replaceState(window.history.state, '', url);
+    const target = start === '2' ? 'quiz' : 'explain';
+    const last = history[target].at(-1);
+    if (last?.role === 'user' || (target === 'quiz' && last && !/placar final/i.test(last.content))) {
+      persist({...history, mode:target});
+    } else void submit(target, tutor.quickPrompts[Number(start)]);
+  });
+  useEffect(() => {
+    if (!ready) return;
+    const frame = requestAnimationFrame(() => startFromCatalog());
+    return () => cancelAnimationFrame(frame);
+  }, [ready]);
+
   function changeMode(value: Mode) {
     setError(''); setDraft('');
     if (value === 'quiz' && !history.quiz.length) void submit(value, tutor.quickPrompts[2]);
@@ -85,9 +108,10 @@ function Conversation({ tutor }: { tutor: Tutor }) {
     if (!window.confirm('Reiniciar o modo ' + (mode === 'quiz' ? 'Quiz' : 'Explicar') + ' neste chat?')) return;
     persist({ ...history, [mode]: [] }); setError(''); setDraft('');
   }
-  const canSend = !busy && !pending && !!draft.trim();
+  if (!ready) return <output>Carregando conversa…</output>;
+  const canSend = !finished && !busy && !pending && !!draft.trim();
   return <div className="study-chat mx-auto flex h-[100dvh] max-w-3xl flex-col">
-    <header className="study-bar"><Link href="/#materias" aria-label="Voltar às matérias"><ArrowLeft/></Link>
+    <header className="study-bar"><Link href="/?modo=conversar" aria-label="Voltar às matérias"><ArrowLeft/></Link>
       <span className={busy ? 'thinking' : ''}><Avatar tutor={tutor} small/></span>
       <div><strong>{tutor.name}</strong><small aria-live="polite">{busy ? 'Pensando...' : tutor.subject}</small></div>
       <button disabled={busy} onClick={reset} aria-label="Reiniciar conversa"><RotateCcw size={18}/></button>
@@ -95,7 +119,9 @@ function Conversation({ tutor }: { tutor: Tutor }) {
     <div className="chat-toolbar"><div className="study-modes">{(['explain','quiz'] as const).map(value =>
       <button key={value} disabled={busy} aria-pressed={mode === value} onClick={() => changeMode(value)}>{value === 'quiz' ? <Target size={15}/> : <BookOpen size={15}/>} {value === 'quiz' ? 'Quiz' : 'Explicar'}</button>)}</div>
       {biography && <Link href={'/explorar?cientista=' + tutor.slug}>História e fontes</Link>}</div>
+    {mode === 'quiz' && <progress className="round-progress" aria-label="Perguntas respondidas" max={3} value={finished ? 3 : step - 1}/>}
     <section className="study-log" aria-label="Conversa">
+      {tutor.source && <details className="chat-context"><summary>Sobre {tutor.name}</summary><p>{tutor.source.biography}</p><a href={tutor.source.url}>Academia Brasileira de Letras</a><a href="https://commons.wikimedia.org/wiki/File:Machado_de_Assis_aos_57_anos.jpg">Retrato de autor desconhecido · Biblioteca Nacional</a></details>}
       {biography && <details className="chat-context"><summary>Conheça a história por trás da conversa</summary><p>{biography.short}</p>
         <p>Esta é uma simulação educativa. Consulte os registros históricos abaixo.</p>
         {biography.sources.map(source => <a key={source.url} href={source.url} target="_blank" rel="noreferrer">{source.label}</a>)}
@@ -110,6 +136,8 @@ function Conversation({ tutor }: { tutor: Tutor }) {
       <div ref={bottom}/>
     </section>
     <footer className="study-compose">
+      {finished ? <button className="round-action" onClick={() => submit('quiz', tutor.quickPrompts[2])}>Novo quiz</button> : <>
+      {mode === 'quiz' && !busy && !pending && messages.length > 0 && <div className="round-options">{['A','B','C','D'].map(letter => <button key={letter} onClick={() => submit('quiz',letter)}>{letter}</button>)}</div>}
       <form onSubmit={e => { e.preventDefault(); if (canSend) void submit(mode,draft); }}>
         <textarea rows={2} aria-label="Sua mensagem" placeholder="Escreva sua pergunta…" value={draft} maxLength={500}
           onChange={e => setDraft(e.target.value)} onKeyDown={e => {
@@ -117,8 +145,8 @@ function Conversation({ tutor }: { tutor: Tutor }) {
           }}/>
         {draft.length >= 400 && <small>{draft.length}/500</small>}
         <button type="submit" disabled={!canSend} aria-label="Enviar mensagem"><ArrowUp size={20}/></button>
-      </form>
-      <small>{saved ? `${biography ? 'Simulação' : 'Tutoria'} com IA · Suas mensagens são enviadas à Groq.` : 'Seu navegador não conseguiu salvar esta conversa.'}</small>
+      </form></>}
+      <small>{saved ? `${biography || tutor.source ? 'Simulação' : 'Tutoria'} com IA · Suas mensagens são enviadas à Groq.` : 'Seu navegador não conseguiu salvar esta conversa.'}</small>
     </footer>
   </div>;
 }

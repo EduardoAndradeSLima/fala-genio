@@ -14,6 +14,7 @@ export default function PrivacyPage() {
         <section><h2>Dados da sessão</h2><p>Progresso, XP, respostas, curtidas, vídeos salvos, comentários, nome de exibição, avatar e preferências ficam no armazenamento local do navegador. O servidor também salva progresso, XP, respostas, curtidas, vídeos salvos e comentários. Um cookie identifica a sessão anônima. Dados anteriores deste navegador são sincronizados quando você abre a plataforma.</p></section>
         <section><h2>Como apagar os dados</h2><p>Use “Zerar todo o progresso” nas configurações da plataforma. Na publicação pública, “Sair da conta” também remove o perfil local e apaga o progresso e as conversas dos registros ativos da sessão no servidor e no navegador.</p></section>
         <section><h2>Mídias e fontes externas</h2><p>Os retratos são servidos localmente. Links para instituições científicas e para o Wikimedia Commons só são acessados quando você decide abri-los.</p></section>
+        <section><h2>Estatísticas</h2><p>Na produção da Vercel, usamos Web Analytics para medir visitas às páginas. Não enviamos o conteúdo das conversas como evento de análise.</p></section>
       </article>
       <SiteFooter />
     </main>

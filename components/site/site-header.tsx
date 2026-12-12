@@ -21,7 +21,7 @@ export async function SiteHeader({ active }: { active?: Active }) {
       <nav className="top-nav" aria-label="Navegação principal">
         <Link className="brand" href="/" aria-label="Fala, Gênio - início">Fala, Gênio</Link>
         <Link className={active === 'home' ? 'active' : ''} href="/">Início</Link>
-        <Link href="/#materias">Conversar com IA</Link>
+        {active !== 'home' && <Link href="/?modo=conversar">Conversar com IA</Link>}
         <Link className={active === 'explorar' ? 'active' : ''} href="/explorar">Explorar</Link>
         <Link className={active === 'desafios' ? 'active' : ''} href="/desafios">Desafios</Link>
         <Link className={active === 'videos' ? 'active' : ''} href="/videos">Vídeos curtos</Link>

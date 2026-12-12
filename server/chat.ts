@@ -35,7 +35,7 @@ export async function answerChat(input: unknown, ip: string, signal: AbortSignal
 
   try {
     const biography = scientists.find(s => s.id === tutor.slug);
-    const historicalContext = biography && JSON.stringify({
+    const historicalContext = tutor.source ? JSON.stringify(tutor.source) : biography && JSON.stringify({
       biography: biography.biography, contributions: biography.contributions,
       timeline: biography.timeline, context: biography.historicalContext,
       obstacles: biography.obstacles, sources: biography.sources
