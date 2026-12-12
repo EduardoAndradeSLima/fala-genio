@@ -1,8 +1,8 @@
 import Groq from 'groq-sdk';
-import { triangleQuiz } from '@/lib/triangle-quiz';
-import { scientists } from '@/app/data/scientists';
-import { instructions, isMessage } from '@/data/scientists';
-import { availableTutors } from '@/data/study-topics';
+import { triangleQuiz } from '../lib/triangle-quiz.ts';
+import { scientists } from '../app/data/scientists.ts';
+import { instructions, isMessage } from '../data/scientists.ts';
+import { availableTutors } from '../data/study-topics.ts';
 
 const buckets = new Map<string, { count: number; end: number }>();
 function allow(ip: string) {
@@ -18,22 +18,20 @@ function allow(ip: string) {
 }
 
 const fail = (error: string, status: number) => Response.json({ error }, { status });
-export async function POST(req: Request) {
-  const ip = req.headers.get('x-vercel-forwarded-for') ?? req.headers.get('x-forwarded-for')?.split(',')[0] ?? 'local';
+export async function answerChat(input: unknown, ip: string, signal: AbortSignal) {
   if (!allow(ip)) return fail('Muitas mensagens. Aguarde um minuto e tente novamente.', 429);
-  if (Number(req.headers.get('content-length')) > 64000) return fail('Conversa muito longa.', 413);
-  const body = await req.json().catch(() => null);
+  const body = input && typeof input === 'object' ? input as Record<string, unknown> : null;
   const tutor = availableTutors.find(t => t.slug === (body?.tutorSlug ?? body?.scientistSlug));
   const mode = body?.mode;
   const messages: unknown = body?.messages;
   if (!tutor || (mode !== 'explain' && mode !== 'quiz') || !Array.isArray(messages) || messages.length > 15 ||
       !messages.every(isMessage) || messages.at(-1)?.role !== 'user' ||
       messages.some((m,i) => m.role !== (i % 2 ? 'assistant' : 'user'))) return fail('Envie uma mensagem válida de até 500 caracteres.', 400);
-  if (!process.env.GROQ_API_KEY) return fail('O chat aguarda a configuração da chave Groq.', 503);
   if (mode === 'quiz' && tutor.subject === 'Matemática') {
     const answer = triangleQuiz(messages);
     if (answer) return new Response(answer, { headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' } });
   }
+  if (!process.env.GROQ_API_KEY) return fail('O chat aguarda a configuração da chave Groq.', 503);
 
   try {
     const biography = scientists.find(s => s.id === tutor.slug);
@@ -55,7 +53,7 @@ export async function POST(req: Request) {
           'Use Markdown e $...$ para fórmulas, sem emojis. Não solicite dados pessoais nem incentive dependência emocional. Mantenha a conversa educativa e segura. Oriente somente no nível conceitual sobre temas perigosos.'].filter(Boolean).join('\n') },
         ...messages
       ]
-    }, { signal: req.signal });
+    }, { signal });
     const encoder = new TextEncoder();
     return new Response(new ReadableStream({
       async start(controller) {

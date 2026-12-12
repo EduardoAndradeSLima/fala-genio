@@ -1,0 +1,57 @@
+import { isMessage, type Message, type Mode } from '../data/scientists.ts';
+import type { UserProgress } from './progress.ts';
+
+export type History = { mode: Mode; explain: Message[]; quiz: Message[] };
+export type StudyDocument<T> = { version: number; value: T };
+export const MAX_STUDY_BYTES = 220 * 1024;
+const MAX_MODE_BYTES = 96 * 1024;
+const MAX_MESSAGES = 100;
+const utf8 = new TextEncoder();
+
+const record = (value: unknown): value is Record<string, unknown> =>
+  !!value && typeof value === 'object' && !Array.isArray(value);
+const integer = (value: unknown): value is number =>
+  typeof value === 'number' && Number.isSafeInteger(value) && value >= 0;
+const ids = (value: unknown) =>
+  Array.isArray(value) && value.every(id => typeof id === 'string' && /^[a-z0-9-]{1,100}$/.test(id));
+const validKeys = (value: Record<string, unknown>) => ids(Object.keys(value));
+
+export function isProgress(value: unknown): value is UserProgress {
+  if (!record(value)) return false;
+  const { xp, streak, lastActiveDate, activityWeek, started, completed, likedVideos, savedVideos, comments, activity } = value;
+  return integer(xp) && integer(streak)
+    && (lastActiveDate === null || typeof lastActiveDate === 'string' && lastActiveDate.length <= 10)
+    && typeof activityWeek === 'string' && activityWeek.length <= 10
+    && record(started) && validKeys(started) && Object.values(started).every(run =>
+      record(run) && integer(run.current) && integer(run.correctCount)
+      && Array.isArray(run.answers) && run.answers.length <= 100 && run.answers.every(integer))
+    && ids(completed) && ids(likedVideos) && ids(savedVideos)
+    && record(comments) && validKeys(comments) && Object.values(comments).every(list =>
+      Array.isArray(list) && list.every(comment => typeof comment === 'string' && comment.length <= 500))
+    && Array.isArray(activity) && activity.length === 7 && activity.every(integer);
+}
+
+export function isHistory(value: unknown): value is History {
+  return record(value) && (value.mode === 'explain' || value.mode === 'quiz')
+    && [value.explain, value.quiz].every(list => Array.isArray(list) && list.every(isMessage));
+}
+
+function recentMessages(messages: Message[]) {
+  let bytes = 2;
+  let first = messages.length;
+  while (first > 0 && messages.length - first < MAX_MESSAGES) {
+    bytes += utf8.encode(JSON.stringify(messages[first - 1])).length + 1;
+    if (bytes > MAX_MODE_BYTES) break;
+    first--;
+  }
+  return messages.slice(first);
+}
+
+export function compactHistory(history: History): History {
+  return { ...history, explain: recentMessages(history.explain), quiz: recentMessages(history.quiz) };
+}
+
+export function readStudyDocument<T>(value: unknown, valid: (value: unknown) => value is T): StudyDocument<T> | null {
+  if (!record(value) || !integer(value.version) || !valid(value.value)) return null;
+  return { version: value.version, value: value.value };
+}

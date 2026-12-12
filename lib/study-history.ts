@@ -1,16 +1,34 @@
-import { isMessage, type Message, type Mode } from '@/data/scientists';
-export type History = { mode: Mode; explain: Message[]; quiz: Message[] };
-const key = (slug: string) => 'ciencia-delas:chat:v1:' + slug;
-export const empty = (): History => ({ mode: 'explain', explain: [], quiz: [] });
-export function readHistory(slug: string): History {
-  try {
-    const saved = JSON.parse(localStorage.getItem(key(slug)) ?? 'null');
-    if (saved && ['explain','quiz'].includes(saved.mode) &&
-      [saved.explain, saved.quiz].every(list => Array.isArray(list) && list.every(isMessage))) return saved;
-  } catch { /* Storage can be unavailable in private browsing. */ }
-  return empty();
+import { availableTutors } from '@/data/study-topics';
+import { compactHistory, isHistory, type History } from './study-state';
+import { createStudyStorage } from './study-sync';
+
+const histories = new Map(availableTutors.map(({ slug }) => [slug, createStudyStorage<History>({
+  key: 'ciencia-delas:chat:v1:' + slug,
+  path: '/api/study/history/' + slug,
+  empty: { mode: 'explain', explain: [], quiz: [] },
+  isValue: isHistory,
+  readLegacy: value => isHistory(value) ? value : null,
+  prepare: compactHistory,
+})]));
+
+export function historyStorage(slug: string) {
+  const storage = histories.get(slug);
+  if (!storage) throw new Error('Matéria não encontrada.');
+  return storage;
 }
-export function saveHistory(slug: string, history: History) {
-  try { localStorage.setItem(key(slug), JSON.stringify(history)); return true; }
-  catch { return false; }
+
+export function subscribeToHistories(listener: () => void) {
+  const stops = Array.from(histories.values(), storage => storage.subscribe(listener));
+  return () => stops.forEach(stop => stop());
+}
+
+export function activeHistorySlugs() {
+  return Array.from(histories).filter(([, storage]) => {
+    const history = storage.getSnapshot();
+    return history.explain.length || history.quiz.length;
+  }).map(([slug]) => slug).join(',');
+}
+
+export function clearHistories() {
+  for (const storage of histories.values()) storage.clear();
 }

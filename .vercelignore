@@ -1,5 +1,6 @@
 .env*
 captures/
+.study-data/
 .next/
 .vinext/
 .wrangler/

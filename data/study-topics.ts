@@ -1,4 +1,4 @@
-import { tutors, type Tutor } from './scientists';
+import { tutors, type Tutor } from './scientists.ts';
 
 export const topicTutors = [
   {

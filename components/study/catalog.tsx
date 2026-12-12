@@ -5,10 +5,10 @@ import Image from 'next/image';
 import { ArrowRight, Atom, BookOpen, Calculator, Code, Dna, Landmark, Orbit, Play, MessageCircle } from 'lucide-react';
 import { availableTutors, catalogTutors, topicTutors } from '@/data/study-topics';
 import { scientists } from '@/app/data/scientists';
-import { readHistory } from '@/lib/study-history';
+import { activeHistorySlugs, subscribeToHistories } from '@/lib/study-history';
 import { Avatar } from './avatar';
 
-const subscribe = () => () => {};
+const noHistories = () => '';
 const subjects = ['Todas', ...catalogTutors.map(tutor => tutor.subject)];
 const subjectIcons: Record<string, typeof Atom> = {
   'Física e Química': Atom,
@@ -21,11 +21,8 @@ const subjectIcons: Record<string, typeof Atom> = {
 const featuredTutor = topicTutors[0];
 export function Catalog() {
   const [subject, setSubject] = useState('Todas');
-  const mounted = useSyncExternalStore(subscribe, () => true, () => false);
-  const continuing = mounted ? availableTutors.filter(t => {
-    const history = readHistory(t.slug);
-    return history.explain.length + history.quiz.length > 0;
-  }) : [];
+  const slugs = useSyncExternalStore(subscribeToHistories, activeHistorySlugs, noHistories).split(',');
+  const continuing = availableTutors.filter(t => slugs.includes(t.slug));
   return <div className="study-hub">
     <header className="hub-intro">
       <div className="hub-intro-copy">

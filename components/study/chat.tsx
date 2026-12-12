@@ -8,7 +8,8 @@ import math from 'remark-math';
 import katex from 'rehype-katex';
 import 'katex/dist/katex.min.css';
 import type { Tutor, Message, Mode } from '@/data/scientists';
-import { readHistory, saveHistory, type History } from '@/lib/study-history';
+import { historyStorage } from '@/lib/study-history';
+import type { History } from '@/lib/study-state';
 import { Avatar } from './avatar';
 import { scientists } from '@/app/data/scientists';
 
@@ -19,7 +20,8 @@ export function Chat({ tutor }: { tutor: Tutor }) {
 }
 
 function Conversation({ tutor }: { tutor: Tutor }) {
-  const [history, setHistory] = useState<History>(() => readHistory(tutor.slug));
+  const storage = historyStorage(tutor.slug);
+  const history = useSyncExternalStore(storage.subscribe, storage.getSnapshot, storage.getServerSnapshot);
   const [draft, setDraft] = useState('');
   const [partial, setPartial] = useState('');
   const [busy, setBusy] = useState(false);
@@ -33,8 +35,7 @@ function Conversation({ tutor }: { tutor: Tutor }) {
   const pending = messages.at(-1)?.role === 'user';
   useEffect(() => () => active.current?.abort(), []);
   function persist(next: History) {
-    setSaved(saveHistory(tutor.slug, next));
-    setHistory(next);
+    setSaved(storage.save(next));
   }
   useEffect(() => {
     bottom.current?.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth', block: 'end' });

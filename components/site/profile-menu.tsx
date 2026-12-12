@@ -7,6 +7,9 @@ import { scientists } from '@/app/data/scientists';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { useProfile } from '@/hooks/use-profile';
 import { useProgress } from '@/hooks/use-progress';
+import { progressStorage } from '@/lib/progress-storage';
+import { clearHistories } from '@/lib/study-history';
+import { endStudySession } from '@/lib/study-sync';
 
 type Identity = { name: string; email: string };
 type Panel = 'profile' | 'settings' | null;
@@ -56,10 +59,17 @@ export function ProfileMenu({ identity, hostedSession }: { identity: Identity; h
     setPanel(null);
   }
 
-  function signOutLocalProfile() {
-    if (!window.confirm('Sair e apagar o perfil e o progresso salvos neste dispositivo?')) return;
+  async function signOutLocalProfile() {
+    if (!window.confirm('Sair e apagar perfil, progresso e conversas desta sessão?')) return;
+    try {
+      await endStudySession();
+    } catch {
+      window.alert('Não foi possível encerrar a sessão. Verifique sua conexão e tente novamente.');
+      return;
+    }
     resetProfile();
-    resetProgress();
+    progressStorage.clear();
+    clearHistories();
     window.location.assign('/');
   }
 

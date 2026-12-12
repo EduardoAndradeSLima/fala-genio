@@ -33,6 +33,7 @@ export function QuizClient() {
     setConfirmed(storedAnswer !== undefined);
   }, [challenge.id, progress.started, ready, retake]);
 
+  if (!ready) return <output>Carregando progresso…</output>;
   const question = challenge.questions[current];
   const answers = progress.started[challenge.id]?.answers ?? [];
   const percentage = ((current + 1) / challenge.questions.length) * 100;

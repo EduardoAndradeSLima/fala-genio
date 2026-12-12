@@ -14,5 +14,6 @@ export function useProgress() {
     progressStorage.save(recipe(progressStorage.getSnapshot()));
   }, []);
   const reset = useCallback(() => progressStorage.reset(), []);
-  return { progress, update, reset, ready: typeof window !== 'undefined' };
+  const ready = useSyncExternalStore(subscribe, progressStorage.isReady, () => false);
+  return { progress, update, reset, ready };
 }
