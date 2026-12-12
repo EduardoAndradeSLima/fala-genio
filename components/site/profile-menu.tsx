@@ -78,6 +78,7 @@ export function ProfileMenu({ identity, hostedSession }: { identity: Identity; h
       <div className="profile-area" ref={areaRef} onMouseEnter={() => setHovered(true)} onMouseLeave={() => setHovered(false)}>
         <button className="profile-trigger" type="button" aria-label={`Abrir menu de ${displayName}`} aria-haspopup="menu" aria-expanded={open} onClick={() => setPinned((current) => !current)}>
           <Image src={avatar.image} alt="" fill sizes="72px" />
+          <span className="rail-name">{displayName}</span>
         </button>
         <div className={`profile-popover ${open ? 'open' : ''}`} role="menu" aria-label="Opções da conta">
           <div className="profile-summary">

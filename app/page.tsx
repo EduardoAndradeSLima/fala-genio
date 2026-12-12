@@ -1,23 +1,23 @@
 import Link from 'next/link';
-import { BookOpen, MessagesSquare } from 'lucide-react';
+import { Library } from 'lucide-react';
 import { StudyHome } from '@/components/features/study-home';
 import { StudyShell } from '@/components/study/shell';
 import { Catalog } from '@/components/study/catalog';
 import { SiteHeader } from '@/components/site/site-header';
-import { SiteFooter } from '@/components/site/site-footer';
+
 import './home.css';
 
 export default async function Home({ searchParams }: { searchParams: Promise<{ modo?: string }> }) {
   const talking = (await searchParams).modo === 'conversar';
   return (
-    <>
-      <SiteHeader active="home" />
+    <div className="campus">
+      <SiteHeader active="home" dashboard talking={talking} />
       <nav className="home-switch" aria-label="Modo de aprendizado">
-        <Link href="/" aria-current={!talking ? 'page' : undefined}><BookOpen size={17}/>Estudar</Link>
-        <Link href="/?modo=conversar" aria-current={talking ? 'page' : undefined}><MessagesSquare size={17}/>Conversar</Link>
+        <Link href="/" aria-current={!talking ? 'page' : undefined}>Estudar</Link>
+        <Link href="/?modo=conversar" aria-current={talking ? 'page' : undefined}>Conversar</Link>
       </nav>
       {talking ? <StudyShell><Catalog /></StudyShell> : <main><StudyHome /></main>}
-      <SiteFooter />
-    </>
+      <Link className="library" href="/acervo"><Library size={16}/> Acervo</Link>
+    </div>
   );
 }
