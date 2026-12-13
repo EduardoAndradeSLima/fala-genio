@@ -62,10 +62,11 @@ export function VideosClient() {
 
   return (
     <section className="videos-layout">
-      <aside className="video-categories"><h1>Vídeos curtos</h1><p>Coleção: mulheres na ciência</p><fieldset><legend className="sr-only">Categorias</legend>{['Para você', 'Ciência', 'História', 'Tecnologia'].map((item) => <button type="button" className={category === item ? 'active' : ''} key={item} onClick={() => { setCategory(item); const match = videos.findIndex((entry) => item === 'Para você' || entry.category === item); if (match >= 0) { resetMedia(); setIndex(match); } }}>{item}</button>)}</fieldset></aside>
+      <aside className="video-categories"><h1>Vídeos curtos</h1><p>Coleção: mulheres na ciência</p><fieldset><legend className="sr-only">Categorias</legend>{['Para você', 'Ciência', 'História', 'Tecnologia'].map((item) => <button type="button" className={category === item ? 'active' : ''} key={item} onClick={() => { setCategory(item); const match = videos.findIndex((entry) => item === 'Para você' || entry.category === item); if (match >= 0) { resetMedia(); setIndex(match); } }}>{item}</button>)}</fieldset>
+        {tutors.some(t => t.slug === video.scientistId) && <Link className="profile-chat-entry" href={'/chat/' + video.scientistId}>Tire suas dúvidas com {video.name}</Link>}
+      </aside>
 
       <div className="short-player-wrap">
-        {tutors.some(t => t.slug === video.scientistId) && <Link className="profile-chat-entry" href={'/chat/' + video.scientistId}>Tire suas dúvidas com {video.name}</Link>}
         <div className={`short-player player-${video.tone}`}>
           {loading && !error && <div className="media-state">Carregando vídeo…</div>}
           {error && <div className="media-state error"><strong>Não foi possível carregar a mídia.</strong><button onClick={() => { setError(false); setLoading(true); videoRef.current?.load(); }}>Tentar novamente</button></div>}

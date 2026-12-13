@@ -97,7 +97,7 @@ export function QuizClient() {
           <h1>{challenge.title}</h1>
           <p><strong>Pergunta {current + 1}/{challenge.questions.length}:</strong> {question.prompt}</p>
           <div className="quiz-progress"><span style={{ width: `${percentage}%` }} /><b>{Math.round(percentage)}%</b></div>
-          <fieldset className="answer-list" disabled={confirmed}><legend className="sr-only">Alternativas</legend>{question.options.map((option, index) => {
+          <fieldset key={current} className="answer-list" disabled={confirmed}><legend className="sr-only">Alternativas</legend>{question.options.map((option, index) => {
             const state = confirmed ? index === question.correct ? 'correct' : index === selected ? 'wrong' : '' : index === selected ? 'selected' : '';
             return <label className={state} key={option}><input type="radio" name="answer" checked={selected === index} onChange={() => setSelected(index)} /><span>{option}</span>{confirmed && index === question.correct && <Check size={20} />}{confirmed && index === selected && index !== question.correct && <X size={20} />}</label>;
           })}</fieldset>

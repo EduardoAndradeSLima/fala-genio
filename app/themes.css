@@ -1,0 +1,170 @@
+html[data-theme] {
+  color-scheme:light;
+  --background:#fafafa;
+  --surface:#fff;
+  --surface-2:#f2f3f6;
+  --foreground:#202025;
+  --muted:#646672;
+  --border:#e0e2e8;
+  --green:#365f85;
+  --green-dark:#e2f1fd;
+  --on-accent:#fff;
+  --accent:#253f5b;
+  --soft:#e3f3ff;
+  --radius:18px;
+  --bad:#b23d51;
+  --good:#217154;
+}
+html[data-theme=dark] {
+  color-scheme:dark;
+  --background:#101115;
+  --surface:#191b21;
+  --surface-2:#23262e;
+  --foreground:#f2f3f8;
+  --muted:#b2b6c3;
+  --border:#343741;
+  --green:#add6fa;
+  --green-dark:#20384d;
+  --on-accent:#142738;
+  --accent:#b6dafb;
+  --soft:#213449;
+  --bad:#ff99ab;
+  --good:#91d8b3;
+}
+html[data-theme] body,html .campus,html body .study {
+  background:var(--background);
+  color:var(--foreground);
+  font-family:var(--font-geist-sans),Arial,sans-serif;
+  --line:var(--border);
+  --lime:var(--green);
+}
+html body :focus-visible { outline-color:var(--green) }
+html .rail :is(nav,.profile-trigger),html .rail>a,html .library,.rail .theme-toggle {
+  background:var(--surface);
+  color:var(--foreground);
+  border:1px solid var(--border);
+}
+html .rail,html .rail .profile-popover,html .desk h1,html .campus .home-switch a[aria-current] { color:var(--foreground) }
+html .rail a:is(:hover,[aria-current]),html .library:hover,.rail .theme-toggle:hover,html .profile-popover>:is(a,button):hover {
+  background:var(--soft); color:var(--accent);
+}
+.rail .theme-toggle {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  border-radius:24px;
+  height:48px;
+  cursor:pointer;
+  order:2;
+}
+.rail .profile-area { order:3 }
+[data-theme=light] .theme-toggle :nth-child(n+3),
+[data-theme=dark] .theme-toggle :nth-child(-n+2) { display:none }
+.rail .theme-toggle span { position:absolute; clip-path:inset(50%); white-space:nowrap }
+@media(min-width:761px) {
+  .rail[data-expanded=true] .theme-toggle { justify-content:flex-start; gap:10px; padding-left:16px; font-size:14px }
+  .rail[data-expanded=true] .theme-toggle span { position:static; clip-path:none }
+  html .rail { top:min(48px,4vh); max-height:none }
+}
+html .profile-popover,html .explore-tools-panel,html .comments-panel { background:var(--surface); box-shadow:0 12px 42px #0002; border-radius:18px }
+html .profile-popover>.logout-action { color:var(--bad) }
+html .campus .home-switch,html .desk-grid section,html .desk-action,html .campus .people h2 { border-color:var(--border) }
+html .desk p,html .campus .home-switch a,html .campus .person :is(small,p),html .campus .simulation-note { color:var(--muted) }
+html .campus .home-switch a[aria-current],html .campus .study-filters button { background:var(--surface-2); color:var(--foreground) }
+html .campus .study-filters button[aria-pressed=true] { background:var(--foreground); color:var(--background) }
+html .campus .people :is(.person,.ideas a:not(:first-child),.people-links a) { background:var(--surface); border-color:var(--border); color:var(--foreground) }
+html .campus .people a:hover,html .desk-action:hover,html .desk-grid section:hover { background:var(--surface-2); border-color:var(--green) }
+html .desk-action svg:first-child,html .campus .person>span:last-child { color:var(--green) }
+[data-theme=dark] .desk h1 span { background-image:linear-gradient(110deg,#ffc2e4,#99d3ff) }
+body>main:not(.study) { max-width:1420px; margin:auto; padding:0 6vw 0 max(110px,8vw) }
+body main :is(.page-shell,.home-shell,.legal-shell,.credits-shell) { padding:48px 0 78px; max-width:1180px; margin:auto }
+body main :is(h1,.explore-section-heading h1,.challenge-heading h1,.quiz-main h1,.video-categories h1) {
+  font-size:clamp(30px,3vw,42px); font-weight:380; letter-spacing:-.045em; line-height:1.14;
+}
+body main :is(h2,h3) { font-weight:500; letter-spacing:-.025em }
+body .site-footer { color:var(--foreground); border-color:var(--border); padding:32px 0; min-height:0 }
+body .site-footer .footer-meta { color:var(--muted) }
+body :is(.credits-note,.legal-shell section p,.profile-body p,.profile-body li,.influencer-meta,.home-copy p,.featured-card p,.video-categories>p,.video-actions button span) { color:var(--muted) }
+body :is(.daily-challenge,.challenge-card,.dashboard-card,.account-dialog,.profile-dialog,.credit-list>article,.daily-card,.featured-card,.progress-card,.scientist-card) {
+  background:var(--surface); border:1px solid var(--border); border-radius:22px;
+}
+body :is(.category-tabs button,.question-index button,.answer-list label,.video-categories button,.video-actions button,.video-nav button,.explore-tools summary,.explore-subjects a,.button-secondary,.comments-panel input) {
+  color:var(--foreground); background:var(--surface); border:1px solid var(--border); font-weight:450;
+}
+body :is(.category-tabs button,.explore-subjects a,.explore-tools summary,.button-secondary) { border-radius:24px }
+body :is(.category-tabs button.active,.video-categories button.active,.answer-list label.selected,.question-index li.current button,.challenge-card .icon-box,.challenge-button.done,.video-actions button.active) {
+  color:var(--accent); background:var(--soft); border-color:var(--green); box-shadow:none;
+}
+body :is(.button-primary,.challenge-button,.comments-panel form button,.explore-video-card>a,.profile-chat-entry) {
+  background:var(--accent); color:var(--on-accent); border:0; border-radius:24px; font-weight:550;
+}
+body :is(.button-primary,.challenge-button,.explore-subjects a,.category-tabs button,.video-categories button):hover { opacity:.84 }
+body .daily-challenge .atom-icon { color:var(--green); opacity:.65 }
+body :is(.quiz-progress,.thin-progress) { background:var(--border) }
+body .progress-ring { background:conic-gradient(var(--green) var(--progress),var(--border) 0) }
+body .progress-ring::after { background:var(--surface) }
+body .ranking i, body .short-player { color:white }
+body .answer-list label.correct,body .answer-feedback:not(.error) { color:var(--good); background:color-mix(in srgb,var(--good) 9%,var(--surface)); border-color:var(--good) }
+body .answer-list label.wrong,body .answer-feedback.error { color:var(--bad); border-color:var(--bad) }
+body .explore-rail-shell { margin-inline:0 }
+body .explore-rail { padding-inline:0; gap:20px }
+body .influencer-visual,body .explore-video-visual,body .short-player { border-radius:20px }
+body .influencer-tags>span,body .explore-video-tags>span { color:var(--green); background:var(--soft) }
+body .videos-layout { gap:clamp(24px,4vw,60px) }
+body .quiz-layout { gap:clamp(24px,6vw,96px) }
+body>main.study { padding-inline:96px }
+body .study .study-chat { background:var(--surface); border-color:var(--border) }
+body .study :is(.study-bar,.study-compose,.chat-toolbar) { background:var(--surface); color:var(--foreground) }
+body .study :is(.study-bar>a,.study-bar>button,.study-compose form,.study-welcome button,.chat-context,.study-modes button) {
+  color:var(--foreground); background:var(--background); border:1px solid var(--border); border-radius:18px;
+}
+body .study :is(.study-modes button[aria-pressed=true],.study-message.user,.prompt-icon,.round-options button) { color:var(--accent); background:var(--soft); border-color:var(--border) }
+body .study :is(.study-chat small,.study-welcome p,.chat-toolbar>a,.chat-context p,.study-welcome button>svg) { color:var(--muted) }
+body .study :is(.study-message,.study-error,.study-compose textarea) { color:var(--foreground) }
+body .study .study-compose button[type=submit],body .study .round-action { background:var(--accent); color:var(--on-accent); border:0 }
+body .study .study-compose button:disabled { background:var(--surface-2); color:var(--muted) }
+body .study .study-compose form:focus-within,body .study .study-welcome button:hover { border-color:var(--green) }
+body .study .round-action { width:100% }
+body .study .study-modes { background:var(--surface-2); border:1px solid var(--border); border-radius:24px }
+body .short-player .media-state { background:var(--surface-2); color:var(--foreground) }
+body .study .round-progress { accent-color:var(--green); background:var(--border) }
+body .study .round-progress::-webkit-progress-value { background:var(--green) }
+body .study .round-progress::-webkit-progress-bar { background:var(--border) }
+@media(max-width:980px) {
+  body>main:not(.study) { padding-inline:86px 20px }
+  body>main.study { padding-inline:82px 12px }
+}
+@media(max-width:760px) {
+  :root { --dock:calc(56px + env(safe-area-inset-bottom)) }
+  html .rail { background:var(--background); border-color:var(--border); padding:5px 2px calc(5px + env(safe-area-inset-bottom)) }
+  html .rail :is(a,.profile-trigger,.theme-toggle) { width:min(12vw,46px); height:44px; padding:0; justify-content:center; border:0; box-shadow:none; background:transparent }
+  html .rail .profile-trigger img { width:28px!important; height:28px!important; position:relative!important }
+  html .rail .profile-popover { bottom:calc(var(--dock) + 6px) }
+  html .rail .profile-popover a { width:100%; justify-content:flex-start; padding:0 11px }
+  body>main:not(.study) { padding:0 16px var(--dock) }
+  body main :is(.page-shell,.home-shell,.legal-shell,.credits-shell) { padding:26px 0 44px }
+  body>main.study { padding:0; min-height:0 }
+  body .study .study-chat { height:calc(100dvh - var(--dock)) }
+  body .study .study-compose { padding-bottom:6px }
+  body .study .chat-toolbar { padding-right:8px }
+  body .study .study-modes button { padding-inline:8px }
+}
+
+body .video-categories .profile-chat-entry { margin:18px 0 0; font-size:14px }
+body .empty-state button,body .media-state button,body .result-actions>* { background:var(--accent); color:var(--on-accent); border-radius:20px }
+body .featured-card { grid-template-columns:minmax(0,38%) minmax(0,1fr); gap:16px }
+body .featured-card h2 { font-size:24px }
+body .featured-card p { font-size:14px; margin-bottom:12px }
+@media(min-width:761px) {
+  body .short-player-wrap { padding-right:86px }
+  body .video-actions { margin-left:16px; gap:24px }
+  body .video-actions button span { left:50%; top:100%; translate:-50% 0 }
+  body .video-nav { right:0 }
+}
+@media(max-width:1040px) {
+  body .videos-layout,body .challenge-layout,body .home-shell { grid-template-columns:minmax(0,1fr) }
+}
+@media(max-width:480px) {
+  body .featured-card { padding:14px; gap:12px }
+  body .featured-card .chip { white-space:normal; font-size:11px }
+}

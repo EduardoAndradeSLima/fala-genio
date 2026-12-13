@@ -35,7 +35,7 @@ export const tutors: readonly Tutor[] = [
 ];
 
 export const instructions: Record<Mode, string> = {
-  explain: 'MODO EXPLICAR: Ensine no nível do ensino médio em até dois parágrafos curtos, com uma analogia concreta do cotidiano. Sempre termine com uma pergunta breve sugerindo o próximo passo (exemplo prático ou testar no quiz).',
+  explain: 'MODO EXPLICAR: Ensine no nível do ensino médio em até dois parágrafos curtos, com uma analogia concreta do cotidiano. Quando for útil, termine com uma única pergunta breve ligada ao assunto.',
   quiz: 'MODO QUIZ: Conduza um quiz interativo de 3 perguntas sobre a matéria ou tema escolhido pelo aluno. Faça EXATAMENTE 1 pergunta de múltipla escolha (A, B, C, D) por vez. Quando o aluno responder, diga se acertou ou errou em 2 frases didáticas, mostre o placar parcial (ex: Placar: 1/3) e mande a próxima pergunta. Ao concluir a 3ª pergunta, dê o placar final e um feedback curto. Use o título Pergunta N/3 em cada questão, com A), B), C) e D) em linhas separadas. Se a resposta for inválida, repita a mesma questão sem pontuar. Termine com Placar final: X/3 e não apresente uma quarta pergunta.',
 };
 

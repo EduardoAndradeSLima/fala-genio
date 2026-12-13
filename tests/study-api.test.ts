@@ -1,9 +1,16 @@
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createStudyApi } from '../server/study-api';
 import { DEFAULT_PROGRESS } from '../lib/progress';
+
+const generate = vi.hoisted(() => vi.fn());
+vi.mock('groq-sdk', () => ({
+  default: class {
+    chat = { completions: { create: generate } };
+  },
+}));
 
 describe('Votrix e persistência Duraxis', () => {
   let directory: string;
@@ -36,10 +43,14 @@ describe('Votrix e persistência Duraxis', () => {
 
   beforeEach(async () => {
     directory = await mkdtemp(join(tmpdir(), 'fala-genio-test-'));
+    vi.stubEnv("GROQ_API_KEY", "test-only");
+    generate.mockResolvedValue([{ choices: [{ delta: { content: "texto gerado" } }] }]);
     await start();
   });
 
   afterEach(async () => {
+    vi.unstubAllEnvs();
+    generate.mockReset();
     await api?.close();
     await rm(directory, { recursive: true, force: true });
   });
@@ -83,10 +94,24 @@ describe('Votrix e persistência Duraxis', () => {
       messages: [{ role: 'user', content: 'Quero um quiz de classificação de triângulos.' }],
     });
     expect(quiz.status).toBe(200);
-    expect(await quiz.text()).toContain('Pergunta 1/3');
+    expect(await quiz.text()).toBe('texto gerado');
+    expect(generate).toHaveBeenCalledOnce();
     expect((await request('/api/study/history/portugues', cookie, 'PUT', {
       version: 1, value: { mode: 'explain', quiz: [], explain: [{ role: 'admin', content: 'Invalida' }] },
     })).status).toBe(400);
     expect(await (await request('/api/study/history/portugues', cookie)).json()).toBeNull();
+  });
+  it('envia a apresentação e as respostas curtas ao modelo com o histórico intacto', async () => {
+    const cookie = await guest();
+    const messages = [{ role: 'user', content: 'Qual seu nome?' }];
+    for (const offer of ['', 'Quer calcular o tempo de viagem?', 'A distância é de 15 km?']) {
+      if (offer) messages.push({ role: 'assistant', content: offer }, { role: 'user', content: 'sim' });
+      const result = await request('/api/chat', cookie, 'POST', {
+        tutorSlug: 'katherine-johnson', mode: 'explain', messages,
+      });
+      expect(await result.text()).toBe('texto gerado');
+      expect(generate.mock.lastCall?.[0].messages.slice(1)).toEqual(messages);
+    }
+    expect(generate).toHaveBeenCalledTimes(3);
   });
 });

@@ -45,7 +45,7 @@ export function ExploreClient() {
         </div>
         <div className="explore-subjects">
           {catalogTutors.map(tutor => (
-            <Link key={tutor.slug} href={`/chat/${tutor.slug}`}>{tutor.subject} <ChevronRight size={16}/></Link>
+            <Link key={tutor.slug} href={`/chat/${tutor.slug}`}>{tutor.subject}{tutor.avatar ? " · " + tutor.name : ""} <ChevronRight size={16}/></Link>
           ))}
         </div>
       </section>
@@ -134,7 +134,7 @@ function InfluencerCard({ scientist, onOpen }: { scientist: Scientist; onOpen: (
 
 function Rail({ label, children, wide = false }: { label: string; children: ReactNode; wide?: boolean }) {
   const ref = useRef<HTMLDivElement>(null);
-  const move = (direction: -1 | 1) => ref.current?.scrollBy({ left: direction * ref.current.clientWidth * 0.82, behavior: 'smooth' });
+  const move = (direction: -1 | 1) => ref.current?.scrollBy({ left: direction * ref.current.clientWidth * 0.82 });
   return (
     <div className={`explore-rail-shell ${wide ? 'wide' : ''}`}>
       <button className="rail-arrow previous" type="button" aria-label={`Voltar em ${label}`} onClick={() => move(-1)}><ChevronLeft /></button>

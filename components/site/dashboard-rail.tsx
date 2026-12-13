@@ -1,12 +1,19 @@
 'use client';
 
 import { useEffect, useState, type ReactNode } from 'react';
-import { BrainCircuit, PanelLeftClose } from 'lucide-react';
+import { BrainCircuit, PanelLeftClose, Sun, Moon } from 'lucide-react';
 
 export function DashboardRail({ children }: { children: ReactNode }) {
   const [pinned, setPinned] = useState(false);
   const [hovered, setHovered] = useState(false);
   const expanded = pinned || hovered;
+
+  function toggleTheme() {
+    const root = document.documentElement;
+    const theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+    root.dataset.theme = theme;
+    document.cookie = 'fg-theme=' + theme + '; Path=/; Max-Age=31536000; SameSite=Lax';
+  }
 
   function close() {
     setPinned(false);
@@ -42,6 +49,10 @@ export function DashboardRail({ children }: { children: ReactNode }) {
         <PanelLeftClose size={16}/>
       </button>
       {children}
+      <button type="button" className="theme-toggle" onClick={toggleTheme}>
+        <Moon size={18}/><span>Tema escuro</span>
+        <Sun size={18}/><span>Tema claro</span>
+      </button>
     </header>
   );
 }

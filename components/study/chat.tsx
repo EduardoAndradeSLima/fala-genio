@@ -33,6 +33,9 @@ function Conversation({ tutor }: { tutor: Tutor }) {
   const bottom = useRef<HTMLDivElement>(null);
   const { mode } = history;
   const messages = history[mode];
+  const visibleMessages: Message[] = partial
+    ? [...messages, { role: 'assistant', content: partial }]
+    : messages;
   const latest = messages.findLast(message => message.role === 'assistant')?.content ?? '';
   const finished = mode === 'quiz' && messages.at(-1)?.role === 'assistant' && /placar final/i.test(latest);
   const step = Number(latest.match(/pergunta\s+([123])\s*\/\s*3/i)?.[1] ?? 1);
@@ -42,7 +45,7 @@ function Conversation({ tutor }: { tutor: Tutor }) {
     setSaved(storage.save(next));
   }
   useEffect(() => {
-    bottom.current?.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth', block: 'end' });
+    bottom.current?.scrollIntoView({ block: 'end' });
   }, [partial, messages]);
 
   async function submit(nextMode: Mode, input?: string) {
@@ -129,9 +132,8 @@ function Conversation({ tutor }: { tutor: Tutor }) {
       </details>}
       {!messages.length && <div className="study-welcome"><Avatar tutor={tutor}/><h2>Vamos estudar {tutor.subject.toLowerCase()}?</h2><p>Escolha uma pergunta ou escreva a sua.</p>
         {tutor.quickPrompts.map((p,i) => <button key={p} onClick={() => submit(i === 2 ? 'quiz' : 'explain', p)}><span className="prompt-icon">{i === 2 ? <Target size={19}/> : <BookOpen size={19}/>}</span><span>{p}</span><ArrowRight size={16}/></button>)}</div>}
-      {messages.map((m,i) => <article key={i} className={'study-message ' + m.role}>{m.role === 'assistant' && <Avatar tutor={tutor} small/>}<small>{m.role === 'user' ? 'Você' : tutor.name}</small>
+      {visibleMessages.map((m,i) => <article key={mode + i} className={'study-message ' + m.role}>{m.role === 'assistant' && <Avatar tutor={tutor} small/>}<small>{m.role === 'user' ? 'Você' : tutor.name}</small>
         {m.role === 'user' ? <p>{m.content}</p> : <Answer text={m.content}/>}</article>)}
-      {partial && <article className="study-message assistant"><Avatar tutor={tutor} small/><small>{tutor.name}</small><Answer text={partial}/></article>}
       {pending && !busy && <output className="study-error">{error || 'Esta mensagem aguarda uma resposta.'} <button onClick={() => submit(mode)}>Tentar novamente</button></output>}
       <div ref={bottom}/>
     </section>

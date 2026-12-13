@@ -1,0 +1,130 @@
+@keyframes fg-enter {
+  from { opacity: 0; translate: 0 8px }
+  to { opacity: 1; translate: 0 0 }
+}
+
+@keyframes fg-fade {
+  from { opacity: 0 }
+  to { opacity: 1 }
+}
+
+@keyframes fg-pop {
+  0% { scale: .82 }
+  55% { scale: 1.09 }
+  100% { scale: 1 }
+}
+
+@keyframes fg-chart {
+  from { scale: 1 0 }
+  to { scale: 1 1 }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-reduced-motion="true"]) {
+    --ease-out: cubic-bezier(.22, .75, .25, 1);
+    --enter: fg-enter 280ms var(--ease-out) backwards;
+    --fade: fg-fade 220ms ease-out backwards;
+    --pop: fg-pop 300ms var(--ease-out);
+    --colors: background-color 200ms ease, color 180ms ease, border-color 180ms ease;
+
+  }
+
+  .study-log, .explore-rail { scroll-behavior: smooth }
+
+  body, .campus, .study, .study-chat, .study-bar, .chat-toolbar, .study-compose,
+  .study-compose form, .study-message, .rail nav, .profile-area, .desk-grid section,
+  .dashboard-card, .daily-challenge, .challenge-card, .featured-card, .progress-card,
+  .daily-card, .video-categories, .answer-list label, .chat-context {
+    transition: var(--colors);
+  }
+
+  body :is(a,button,.answer-list label,.desk-grid section,.challenge-card,.person) {
+    transition: var(--colors), box-shadow 200ms ease, translate 200ms var(--ease-out),
+      scale 160ms var(--ease-out), opacity 160ms ease;
+  }
+
+  body :is(button:enabled,a,.answer-list:not(:disabled) label):active {
+    scale: .97;
+    transition-duration: 80ms;
+  }
+
+  .desk h1, .page-shell, .home-shell, .credits-shell, .legal-shell, .people,
+  .study-welcome, .answer-feedback, .comments-panel, .study-error,
+  .explore-tools[open] .explore-tools-panel, .chat-context[open] p {
+    animation: var(--enter);
+  }
+
+  .desk-grid > *, .people-row > *, .challenge-card, .dashboard-card,
+  .study-welcome button, .answer-list label, .credit-list article {
+    animation: var(--enter);
+  }
+
+  :is(.desk-grid,.people-row,.answer-list,.credit-list) > :nth-child(2),
+  .study-welcome button:nth-of-type(2), .challenge-card:nth-child(2) { animation-delay: 40ms }
+  :is(.desk-grid,.people-row,.answer-list,.credit-list) > :nth-child(3),
+  .study-welcome button:nth-of-type(3), .challenge-card:nth-child(3) { animation-delay: 80ms }
+  :is(.people-row,.answer-list) > :nth-child(4) { animation-delay: 110ms }
+
+  .rail { transition: width 230ms var(--ease-out), var(--colors) }
+  .rail[data-expanded=true] :is(a,button) { overflow:hidden; white-space:nowrap }
+  .rail svg { flex-shrink: 0 }
+  .rail[data-expanded=true] :is(strong,span), .theme-toggle svg,
+  .study-bar small, .short-player video, .question-index .current {
+    animation: var(--fade);
+  }
+
+  .home-switch { position:relative; isolation:isolate }
+  .home-switch::before {
+    content:"";
+    position:absolute;
+    inset:3px auto 3px 3px;
+    width:calc(50% - 3px);
+    background:var(--surface-2);
+    border-radius:inherit;
+    z-index:-1;
+    transition:translate 240ms var(--ease-out), background-color 200ms ease;
+  }
+  .home-switch:has(a:last-child[aria-current])::before { translate:100% 0 }
+  html .campus .home-switch a[aria-current] { background:transparent }
+
+  .quiz-progress span, .thin-progress span { transition:width 360ms var(--ease-out) }
+  .weekly-chart i {
+    transform-origin:bottom;
+    animation:fg-chart 430ms var(--ease-out);
+    transition:height 340ms var(--ease-out);
+  }
+  .video-actions button.active svg, .answer-list :is(.correct,.wrong) svg,
+  .party-icon, .study-compose button[type=submit]:enabled svg { animation:var(--pop) }
+
+  .study-log .study-message.user { animation:var(--enter) }
+  .study-log .study-message.assistant { animation:var(--fade) }
+
+  .desk-grid section > a:first-child img, .person .study-avatar, .desk-action svg,
+  .rail nav a svg, .ideas a svg, .study-welcome button > svg {
+    transition:transform 320ms var(--ease-out);
+  }
+}
+
+@media (hover:hover) and (prefers-reduced-motion:no-preference) {
+  html:not([data-reduced-motion=true]) {
+    .desk-grid section:hover, .person:hover, .challenge-card:hover,
+    .scientist-card:hover, .study-welcome button:hover {
+      translate:0 -3px;
+      box-shadow:0 8px 20px rgb(28 38 62 / 7%);
+    }
+    .desk-grid section:hover > a:first-child img { transform:translateY(-4px) rotate(-3deg) scale(1.04) }
+    .person:hover .study-avatar, .rail nav a:hover svg { transform:scale(1.06) }
+    .desk-action:hover svg:last-child, .ideas a:hover svg { transform:translate(2px,-2px) }
+    .study-welcome button:hover > svg { transform:translateX(3px) }
+  }
+}
+
+@media (prefers-reduced-motion:reduce) {
+  html, .study-log, .explore-rail { scroll-behavior:auto }
+}
+html[data-reduced-motion=true] { scroll-behavior:auto }
+html[data-reduced-motion=true] *, html[data-reduced-motion=true] *::before,
+html[data-reduced-motion=true] *::after {
+  animation:none !important;
+  transition:none !important;
+}

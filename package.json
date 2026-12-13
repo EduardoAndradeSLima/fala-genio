@@ -8,6 +8,7 @@
   "scripts": {
     "api": "node --env-file-if-exists=.env.local server/main.ts",
     "dev": "next dev",
+    "dev:local": "node server/dev-local.mjs",
     "build": "next build",
     "start": "next start",
     "lint": "oxlint",

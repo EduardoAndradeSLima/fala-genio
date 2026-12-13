@@ -62,7 +62,7 @@ export const scientists: Scientist[] = [
   {
     id: 'katherine-johnson', name: 'Katherine Johnson', life: '1918–2020', region: 'Estados Unidos', area: 'Matemática e Astronáutica', period: 'Século XX',
     short: 'Calculou trajetórias decisivas para os primeiros voos espaciais tripulados dos Estados Unidos.',
-    biography: 'Matemática formada com distinção, ingressou no NACA em 1953 e permaneceu na NASA até 1986. Tornou-se referência em geometria analítica e mecânica orbital.',
+    biography: 'Formou-se com distinção em 1937. Em 1953, começou a trabalhar em Langley no NACA, antecessor da NASA, onde permaneceu até 1986. Tornou-se referência em geometria analítica e mecânica orbital.',
     contributions: ['Trajetória do voo Freedom 7 de Alan Shepard.', 'Verificação dos cálculos orbitais da missão de John Glenn.', 'Cálculos para o encontro orbital das missões Apollo.'],
     works: ['Determination of Azimuth Angle at Burnout', 'Relatórios técnicos de mecânica orbital'],
     historicalContext: 'Atuou durante a segregação racial nos Estados Unidos e no início da corrida espacial.',
