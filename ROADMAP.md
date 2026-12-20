@@ -43,9 +43,18 @@ Testes com relógio controlado em tests/cycle.test.ts. Evidência atual em [Desa
 
 ## Ciclo 2 · P0 · Conversa e quiz com IA
 
-- [ ] FG-012 — Montar casos reproduzíveis para os oito tutores. Cobrir apresentação, aceitação, recusa, resposta numérica, dúvida e mudança de assunto com mensagens curtas iguais em contextos diferentes.
-- [ ] FG-013 — Avaliar respostas reais da Groq junto aos testes com provedor simulado. Registrar modelo, contexto sintético e resultado esperado sem exigir texto literal.
-- [ ] FG-014 — Testar o limite de 15 mensagens, retomada após recarga e referências a informações antigas. Quando faltar contexto, pedir a informação necessária sem inventar.
+### Relatório de contexto · FG-012 a FG-014
+
+- Execute `npm test -- tests/conversation.test.ts` para validar a montagem das mensagens. Os testes simulam a Groq e conferem os papéis e o contexto enviado.
+- Execute `npm run eval:chat` manualmente com GROQ_API_KEY para revisar 15 diálogos sintéticos com openai/gpt-oss-20b. Consome cota. Se houver HTTP 429, aguarde a renovação e use o índice de retomada exibido pelo comando. Os casos e critérios estão em [conversation-cases.ts](tests/conversation-cases.ts) e [evaluate-chat.mjs](scripts/evaluate-chat.mjs).
+- Na primeira rodada, os oito tutores responderam ao aceite com um exemplo relacionado. Katherine corrigiu a metade de 12, Matemática reconheceu o 6 e Português mudou para o plano de revisão. Machado se apresentou em primeira pessoa e aceitou a recusa do exemplo.
+- Pendências editoriais em FG-015 e FG-016: revisar atribuição de exemplos literários, a analogia da escada de DNA, a diferença entre distância e deslocamento e a extensão das respostas de Tecnologia. A avaliação verifica continuidade, sem certificar exatidão geral.
+- No caso da janela de contexto, Matemática pediu o número novamente, mas inicialmente negou que tivesse sido informado. Após o ajuste, a repetição do caso reconheceu o limite de contexto e solicitou o número original. A API recebe no máximo 15 mensagens e reduz a janela em pares quando o JSON ultrapassa 62.000 bytes.
+
+
+- [x] FG-012 — Montar casos reproduzíveis para os oito tutores. Cobrir apresentação, aceitação, recusa, resposta numérica, dúvida e mudança de assunto com mensagens curtas iguais em contextos diferentes. Evidência — tests/conversation.test.ts, 56 casos de envio de contexto nos oito tutores.
+- [x] FG-013 — Avaliar respostas reais da Groq junto aos testes com provedor simulado. Registrar modelo, contexto sintético e resultado esperado sem exigir texto literal. Evidência — scripts/evaluate-chat.mjs, avaliação com openai/gpt-oss-20b descrita abaixo.
+- [x] FG-014 — Testar o limite de 15 mensagens, retomada após recarga e referências a informações antigas. Quando faltar contexto, pedir a informação necessária sem inventar. Evidência — tests/conversation.test.ts, persistência e retomada sintética, e execução real de npm run eval:chat -- 14 com pedido para repetir o número.
 - [ ] FG-015 — Testar cada personagem em primeira pessoa. Corrigir falsa autoria, citações inventadas, anacronismos e confusão entre biografia, narrador e interpretação.
 - [ ] FG-016 — Verificar cálculos, unidades, fórmulas e analogias em exemplos de cada matéria. Criar regressões para erros encontrados.
 - [ ] FG-017 — Separar o estado do quiz da redação da IA. Hoje a interface procura “Placar final” e “Pergunta N/3” no texto. Exigir dados validados de rodada, questão e conclusão.

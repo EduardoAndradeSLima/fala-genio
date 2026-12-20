@@ -13,6 +13,7 @@
     "start": "next start",
     "lint": "oxlint",
     "typecheck": "tsc --noEmit",
+    "eval:chat": "node --env-file-if-exists=.env.local scripts/evaluate-chat.mjs",
     "test": "vitest run",
     "format": "oxfmt"
   },

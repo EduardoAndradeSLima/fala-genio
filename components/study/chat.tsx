@@ -9,7 +9,7 @@ import katex from 'rehype-katex';
 import 'katex/dist/katex.min.css';
 import type { Tutor, Message, Mode } from '@/data/scientists';
 import { historyStorage } from '@/lib/study-history';
-import type { History } from '@/lib/study-state';
+import { chatWindow, type History } from '@/lib/study-state';
 import { Avatar } from './avatar';
 import { scientists } from '@/app/data/scientists';
 
@@ -62,7 +62,7 @@ function Conversation({ tutor }: { tutor: Tutor }) {
     try {
       const response = await fetch('/api/chat', { method: 'POST', signal: controller.signal,
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ tutorSlug: tutor.slug, mode: nextMode, messages: next.slice(-15) })
+        body: JSON.stringify({ tutorSlug: tutor.slug, mode: nextMode, messages: chatWindow(next) })
       });
       if (!response.ok) throw new Error((await response.json()).error);
       if (!response.body) throw new Error('Resposta vazia. Tente novamente.');
