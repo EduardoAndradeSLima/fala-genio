@@ -7,8 +7,8 @@ function unavailable() {
 async function proxy(request: Request) {
   const url = new URL(request.url);
   const allowed = {
-    GET: /^\/api\/study\/(session|progress|history\/[a-z0-9-]+)$/,
-    PUT: /^\/api\/study\/(progress|history\/[a-z0-9-]+)$/,
+    GET: /^\/api\/study\/(session|progress|ranking|history\/[a-z0-9-]+)$/,
+    PUT: /^\/api\/study\/(progress|ranking|history\/[a-z0-9-]+)$/,
     POST: /^\/api\/chat$/,
     DELETE: /^\/api\/study\/session$/,
   }[request.method];

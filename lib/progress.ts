@@ -1,5 +1,8 @@
+import { studyDay } from './study-day.ts';
+import type { Challenge } from '../app/data/challenges.ts';
 export type ChallengeRun = {
   current: number;
+  selection?: number;
   answers: number[];
   correctCount: number;
 };
@@ -11,6 +14,8 @@ export type UserProgress = {
   activityWeek: string;
   started: Record<string, ChallengeRun>;
   completed: string[];
+  dailyDate?: string;
+  submissions?: Record<string, { date: string; answers: number[] }>;
   likedVideos: string[];
   savedVideos: string[];
   comments: Record<string, string[]>;
@@ -51,40 +56,52 @@ export function normalizeProgress(value: unknown): UserProgress {
   };
 }
 
-function dateKey(date: Date): string {
-  const year = date.getFullYear();
-  const month = String(date.getMonth() + 1).padStart(2, '0');
-  const day = String(date.getDate()).padStart(2, '0');
-  return `${year}-${month}-${day}`;
+export function currentProgress(state: UserProgress, day: ReturnType<typeof studyDay>) {
+  const active = state.lastActiveDate === day.date || state.lastActiveDate === day.yesterday;
+  return {
+    ...state,
+    streak: active ? state.streak : 0,
+    activity: state.activityWeek === day.monday ? state.activity : DEFAULT_PROGRESS.activity,
+  };
 }
 
-function mondayKey(date: Date): string {
-  const monday = new Date(date);
-  const weekday = monday.getDay() || 7;
-  monday.setDate(monday.getDate() - weekday + 1);
-  return dateKey(monday);
+export function challengeStatus(state: UserProgress, challenge: Challenge, day: ReturnType<typeof studyDay>) {
+  const run = state.started[challenge.id];
+  const daily = challenge.id === day.daily.id;
+  const done = daily ? state.dailyDate === day.date : state.completed.includes(challenge.id);
+  const total = challenge.questions.length;
+  const count = run ? run.answers.length : done ? total : 0;
+  const action = run ? 'Continuar desafio' : done ? 'Refazer desafio' : 'Começar desafio';
+  const reward = done ? 'Revisão sem XP' : '+' + challenge.xp + ' XP';
+  return {
+    done, count, action, reward, percent: Math.round(count * 100 / total),
+    href: '/quiz?desafio=' + challenge.id,
+    details: total + ' perguntas · ' + challenge.minutes + ' min · ' + reward,
+  };
 }
 
 export function awardChallenge(state: UserProgress, challengeId: string, xp: number, completedAt = new Date()): UserProgress {
-  if (state.completed.includes(challengeId)) return state;
-  const todayKey = dateKey(completedAt);
-  const weekKey = mondayKey(completedAt);
-  const today = completedAt.getDay();
-  const activityIndex = today === 0 ? 6 : today - 1;
-  const activity = state.activityWeek === weekKey ? [...state.activity] : [0, 0, 0, 0, 0, 0, 0];
-  activity[activityIndex] = (activity[activityIndex] ?? 0) + 1;
-  const yesterday = new Date(completedAt);
-  yesterday.setDate(yesterday.getDate() - 1);
-  const streak = state.lastActiveDate === todayKey ? state.streak : state.lastActiveDate === dateKey(yesterday) ? state.streak + 1 : 1;
+  const day = studyDay(completedAt);
+  const started = { ...state.started };
+  delete started[challengeId];
+  const daily = challengeId === day.daily.id;
+  const previous = state.completed.includes(challengeId);
+  if (daily ? state.dailyDate === day.date : previous) return { ...state, started };
+  const activity = [...currentProgress(state, day).activity];
+  activity[day.index]++;
+  const streak = state.lastActiveDate === day.date ? state.streak :
+    state.lastActiveDate === day.yesterday ? state.streak + 1 : 1;
   return {
-    ...state,
+    ...state, started, activity, streak,
+    submissions: state.started[challengeId] ? {
+      ...state.submissions,
+      [challengeId]: { date: day.date, answers: state.started[challengeId].answers },
+    } : state.submissions,
     xp: state.xp + xp,
-    streak,
-    lastActiveDate: todayKey,
-    activityWeek: weekKey,
-    completed: [...state.completed, challengeId],
-    started: Object.fromEntries(Object.entries(state.started).filter(([id]) => id !== challengeId)),
-    activity,
+    lastActiveDate: day.date,
+    activityWeek: day.monday,
+    dailyDate: daily ? day.date : state.dailyDate,
+    completed: previous ? state.completed : [...state.completed, challengeId],
   };
 }
 

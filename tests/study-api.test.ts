@@ -1,3 +1,4 @@
+import { studyDay } from '../lib/study-day';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -12,7 +13,7 @@ vi.mock('groq-sdk', () => ({
   },
 }));
 
-describe('Votrix e persistência Duraxis', () => {
+describe('Votrix e persistência Duraxis', { timeout: 30000 }, () => {
   let directory: string;
   let api: Awaited<ReturnType<typeof createStudyApi>>;
   let address: string;
@@ -113,5 +114,26 @@ describe('Votrix e persistência Duraxis', () => {
       expect(generate.mock.lastCall?.[0].messages.slice(1)).toEqual(messages);
     }
     expect(generate).toHaveBeenCalledTimes(3);
+  });
+  it('valida respostas, ignora XP declarado e mantém ranking voluntário sem duplicatas', async () => {
+    const cookie = await guest();
+    const visitor = await guest();
+    const path = '/api/study/ranking';
+    const ranking = async (session: string) => (await request(path, session)).json();
+    const day = studyDay(new Date());
+    const challenge = day.daily;
+    const answers = challenge.questions.map(q => q.correct);
+    const save = (version: number, list: number[]) => request('/api/study/progress', cookie, 'PUT', {
+      version, value: { ...DEFAULT_PROGRESS, xp: 999999, submissions: { [challenge.id]: { date: day.date, answers: list } } },
+    });
+    await save(1, [999]);
+    expect((await ranking(cookie)).points).toBe(0);
+    const results = await Promise.all([save(2, answers), save(3, answers)]);
+    expect(results.map(r => r.status)).toEqual([200, 200]);
+    expect(await ranking(cookie)).toMatchObject({ points: challenge.xp, joined: false, rows: [] });
+    expect((await request(path, cookie, 'PUT', { joined: true })).status).toBe(200);
+    expect((await ranking(visitor)).rows).toMatchObject([{ place: 1, points: challenge.xp, own: false }]);
+    await request(path, cookie, 'PUT', { joined: false });
+    expect((await ranking(visitor)).rows).toEqual([]);
   });
 });

@@ -1,5 +1,7 @@
 # Fala, Gênio
 
+[Checklist de produto e engenharia](ROADMAP.md)
+
 Plataforma educacional em português para aprender diferentes matérias com tutores de IA, quizzes e desafios com XP.
 
 ## Executar localmente
