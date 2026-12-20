@@ -98,6 +98,7 @@ export function createStudyStorage<T>({ key, path, empty, isValue, readLegacy, p
     const outgoing = { ...document, value: prepare(document.value) };
     response = await call('PUT', JSON.stringify(outgoing));
     if (!response.ok) throw new Error('Gravação remota indisponível.');
+    if (path === '/api/study/progress') window.dispatchEvent(new Event('fg-progress-saved'));
     const confirmed = readStudyDocument(await response.json(), isValue);
     if (confirmed && document && confirmed.version >= document.version && confirmed.version > outgoing.version) cache(confirmed);
   }
@@ -109,13 +110,14 @@ export function createStudyStorage<T>({ key, path, empty, isValue, readLegacy, p
     requested = true;
     if (running) return;
     if (retry) clearTimeout(retry);
+    retry = undefined;
     const work = (async () => {
       while (requested && !leaving) {
         requested = false;
         await syncOnce();
       }
     })().catch(() => {
-      if (listeners.size && !leaving) retry = setTimeout(sync, 15_000);
+      if (!leaving && listeners.size) retry = setTimeout(sync, 15_000);
     }).finally(() => {
       running = undefined;
       inFlight.delete(work);

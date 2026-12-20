@@ -1,5 +1,6 @@
 'use client';
 
+import { challengeStatus } from '@/lib/progress';
 import { useProfile } from '@/hooks/use-profile';
 import { useProgress } from '@/hooks/use-progress';
 import { ArrowUpRight, Trophy, BookOpen, Play, Target, Flame, Star } from 'lucide-react';
@@ -14,12 +15,12 @@ const recommendations = ['ada-lovelace', 'katherine-johnson', 'rosalind-franklin
 
 export function StudyHome({ collection = false }) {
   const { profile } = useProfile();
-  const { progress } = useProgress();
+  const { progress, day } = useProgress();
   const name = profile.displayName.trim().split(' ')[0];
+  if (!day) return <output>Carregando atividades…</output>;
+  const daily = day.daily;
+  const status = challengeStatus(progress, daily, day);
   if (!collection) {
-    const daily = 'grandes-descobertas';
-    const done = progress.completed.includes(daily);
-    const action = done ? 'Refazer desafio' : progress.started[daily] ? 'Continuar desafio' : 'Começar desafio';
     const sections = [
       {
         title: 'Explorar matérias', art: 'cube', href: '/explorar',
@@ -31,15 +32,15 @@ export function StudyHome({ collection = false }) {
       },
       {
         title: 'Desafio do dia', art: 'atom', href: '/desafios',
-        description: 'As grandes descobertas da ciência. Dez perguntas em cinco minutos.',
+        description: daily.title + ' · ' + status.details + ' · ' + status.percent + '%',
         links: [
-          { icon: Trophy, label: action, href: '/quiz?desafio=' + daily + (done ? '&refazer=1' : '') },
+          { icon: Trophy, label: status.action, href: status.href },
           { icon: Target, label: 'Todos os desafios', href: '/desafios' },
         ],
       },
       {
         title: 'Meu progresso', art: 'stack', href: '/desafios',
-        description: 'Acompanhe sua sequência de estudos e confira o ranking semanal.',
+        description: 'Acompanhe sua sequência de estudos e confira sua atividade semanal.',
         links: [
           { icon: Flame, label: progress.streak + (progress.streak === 1 ? ' dia de sequência' : ' dias de sequência'), href: '/desafios' },
           { icon: Star, label: progress.xp.toLocaleString('pt-BR') + ' XP acumulados', href: '/desafios' },
@@ -79,7 +80,7 @@ export function StudyHome({ collection = false }) {
         <div className="home-copy">
           <span className="eyebrow">{collection ? 'Fala, Gênio · Coleção de ciência' : 'Fala, Gênio'}</span>
           <h1>{collection ? 'Conheça as mulheres que transformaram a ciência.' : 'O que você quer aprender hoje?'}</h1>
-          <p>{collection ? 'Explore trajetórias, teste seus conhecimentos e avance no ranking a cada descoberta.' : 'Explore as matérias, pratique com desafios e acompanhe seu progresso.'}</p>
+          <p>{collection ? 'Explore trajetórias, teste seus conhecimentos e acompanhe seu progresso a cada descoberta.' : 'Explore as matérias, pratique com desafios e acompanhe seu progresso.'}</p>
           <div className="home-actions">
             <Link className="button-primary" href="/explorar">{collection ? 'Explorar cientistas' : 'Explorar matérias'} <ArrowRight size={18} /></Link>
             <Link className="button-secondary" href="/desafios">Ver desafios</Link>
@@ -99,10 +100,10 @@ export function StudyHome({ collection = false }) {
         <section className="daily-card" aria-labelledby="daily-title">
           <div>
             <span className="eyebrow">Desafio do dia</span>
-            <h2 id="daily-title">As grandes descobertas da ciência</h2>
-            <p>10 perguntas · 5 minutos · +250 XP</p>
+            <h2 id="daily-title">{daily.title}</h2>
+            <p>{status.details}</p>
           </div>
-          <Link className="button-primary" href="/quiz?desafio=grandes-descobertas">Começar desafio</Link>
+          <Link className="button-primary" href={status.href}>{status.action}</Link>
         </section>
 
         <HomeProgress />

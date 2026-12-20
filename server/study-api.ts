@@ -126,6 +126,20 @@ export async function createStudyApi({ directory, secret }: { directory: string;
     res.writeHead(204).end();
   }));
 
+  async function ranking(req: FrameworkRequest, res: FrameworkResponse, joined?: boolean) {
+    const result = await repository.ranking(requireSession(req), joined);
+    if (!result) throw new RequestError(401, 'Sessão expirada.');
+    json(res, 200, result);
+  }
+  app.get('/api/study/ranking', handle((req, res) => ranking(req, res)));
+  app.put('/api/study/ranking', handle(async (req, res) => {
+    const input = await readJson(req, 1024);
+    if (!input || typeof input !== 'object' || !('joined' in input) || typeof input.joined !== 'boolean') {
+      throw new RequestError(400, 'Informe a opção de participação.');
+    }
+    await ranking(req, res, input.joined);
+  }));
+
   function studyRoutes<T>(
     path: string, slotFor: (req: FrameworkRequest) => string,
     valid: (value: unknown) => value is T, prepare: (value: T) => T = value => value,

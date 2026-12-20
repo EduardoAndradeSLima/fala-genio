@@ -22,8 +22,12 @@ export function isProgress(value: unknown): value is UserProgress {
   return integer(xp) && integer(streak)
     && (lastActiveDate === null || typeof lastActiveDate === 'string' && lastActiveDate.length <= 10)
     && typeof activityWeek === 'string' && activityWeek.length <= 10
+    && (value.dailyDate === undefined || typeof value.dailyDate === 'string' && value.dailyDate.length === 10)
+    && (value.submissions === undefined || record(value.submissions) && validKeys(value.submissions)
+      && Object.values(value.submissions).every(entry => record(entry) && typeof entry.date === 'string'
+        && entry.date.length === 10 && Array.isArray(entry.answers) && entry.answers.length <= 100 && entry.answers.every(integer)))
     && record(started) && validKeys(started) && Object.values(started).every(run =>
-      record(run) && integer(run.current) && integer(run.correctCount)
+      record(run) && (run.selection === undefined || integer(run.selection)) && integer(run.current) && integer(run.correctCount)
       && Array.isArray(run.answers) && run.answers.length <= 100 && run.answers.every(integer))
     && ids(completed) && ids(likedVideos) && ids(savedVideos)
     && record(comments) && validKeys(comments) && Object.values(comments).every(list =>
