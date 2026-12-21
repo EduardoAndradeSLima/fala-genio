@@ -6,6 +6,17 @@ export type StudyDocument<T> = { version: number; value: T };
 export const MAX_STUDY_BYTES = 220 * 1024;
 const MAX_MODE_BYTES = 96 * 1024;
 const MAX_MESSAGES = 100;
+export const MAX_CHAT_MESSAGES = 15;
+
+// Retain complete turns and reserve room for JSON escaping in Votrix's 64 KB body.
+export function chatWindow(messages: Message[]) {
+  const turns = messages.slice(-MAX_CHAT_MESSAGES);
+  if (turns[0]?.role === 'assistant') turns.shift();
+  while (turns.length > 1 && utf8.encode(JSON.stringify(turns)).length > 62000) {
+    turns.splice(0, 2);
+  }
+  return turns;
+}
 const utf8 = new TextEncoder();
 
 const record = (value: unknown): value is Record<string, unknown> =>
